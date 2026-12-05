@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10243a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Japan Trip">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<title>Japan Trip Dashboard · Osaka 2026</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<style>
+:root{--navy:#10243a;--blue:#2764a5;--ink:#172536;--muted:#69788a;--bg:#f2f5f8;--card:#fff;--line:#e3e9ef;--green:#13866b;--orange:#d97706;--red:#c2413b;--shadow:0 8px 24px rgba(16,36,58,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+header{background:linear-gradient(145deg,#10243a,#214e78);color:white;padding:calc(16px + env(safe-area-inset-top)) 17px 18px;border-radius:0 0 24px 24px}
+.kicker{font-size:11px;letter-spacing:.12em;opacity:.75;font-weight:700}.headrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:5px}h1{font-size:24px;margin:0;font-weight:800;letter-spacing:-.4px}.sub{font-size:12px;color:#d6e4f1;margin-top:5px}
+.pill{border:1px solid #ffffff55;border-radius:99px;padding:7px 10px;font-size:11px;white-space:nowrap}
+main{max-width:920px;margin:auto;padding:13px 12px 30px}
+.notice{background:#fff7e8;border:1px solid #f4d9a7;color:#76521b;padding:11px 12px;border-radius:13px;font-size:12px;line-height:1.5;margin:12px 0}
+.daystrip{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 10px;scrollbar-width:none}.daystrip::-webkit-scrollbar{display:none}
+.daybtn{border:1px solid var(--line);background:#fff;color:#4c5d70;border-radius:12px;padding:9px 12px;min-width:58px;font-weight:700;font-size:12px;box-shadow:0 2px 6px #10243a08}.daybtn.active{background:var(--navy);color:white;border-color:var(--navy)}
+.panel{background:var(--card);border-radius:18px;box-shadow:var(--shadow);margin:10px 0;overflow:hidden}
+.panelhead{padding:14px 15px 10px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.panelhead h2{margin:0;font-size:18px}.muted{color:var(--muted);font-size:12px;line-height:1.45;margin-top:4px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;padding:0 14px 13px}.btn{border:0;background:#eaf1f8;color:#1b4f80;border-radius:11px;padding:10px 12px;font-weight:700;font-size:12px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}.btn.primary{background:var(--blue);color:white}.btn.dark{background:var(--navy);color:white}.btn.small{padding:8px 10px;font-size:11px}
+#map{height:370px;width:100%;background:#e7edf2}.mapnote{font-size:10px;color:#718096;padding:8px 13px 12px;line-height:1.45}
+.legend{display:flex;gap:12px;flex-wrap:wrap;padding:0 14px 12px;font-size:11px;color:#58687a}.dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 13px 14px}.stat{background:#f5f8fb;border-radius:12px;padding:10px}.stat b{display:block;font-size:16px}.stat span{font-size:10px;color:var(--muted)}
+.list{padding:0 13px 12px}.stop{display:grid;grid-template-columns:28px 1fr auto;gap:9px;padding:11px 1px;border-bottom:1px solid var(--line);align-items:start}.stop:last-child{border-bottom:0}.num{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:white;font-size:11px;font-weight:800}.stopname{font-weight:750;font-size:13px}.stopmeta{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.4}.time{font-size:10px;color:#506276;white-space:nowrap;padding-top:3px}.stoplinks{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.leg{display:flex;gap:9px;padding:10px 0;border-bottom:1px solid var(--line)}.leg:last-child{border:0}.mode{font-size:10px;font-weight:800;border-radius:8px;padding:5px 7px;height:max-content}.mode.walk{background:#e6f5ef;color:#117356}.mode.transit{background:#eaf1fb;color:#275b94}.mode.optional{background:#fff3df;color:#9a5c08}
+.legmain{flex:1;min-width:0}.legtitle{font-size:12px;font-weight:750}.legdesc{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.4}
+details summary{list-style:none;cursor:pointer;padding:13px 15px;font-weight:750;font-size:13px;display:flex;justify-content:space-between}details summary::-webkit-details-marker{display:none}details .inside{padding:0 15px 14px}
+.footer{font-size:10px;color:#7a8795;text-align:center;padding:18px 8px 4px;line-height:1.5}
+.leaflet-popup-content{font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:12px;line-height:1.4}.pin{width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid white;box-shadow:0 2px 7px #0005;display:flex;align-items:center;justify-content:center;color:white;font-weight:800;font-size:11px}.pin span{transform:rotate(45deg)}
+@media(min-width:700px){main{padding:20px}.desktopgrid{display:grid;grid-template-columns:1.2fr .8fr;gap:12px;align-items:start}#map{height:540px}.panel{margin:0 0 12px}.daystrip{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header>
+ <div class="kicker">PERSONAL TRAVEL MAP</div>
+ <div class="headrow"><h1>Japan Trip 2026</h1><div class="pill">5–12 DEC · OSAKA BASE</div></div>
+ <div class="sub">iPhone Dashboard · Hotel Arashi Nippombashi 2 No.008</div>
+</header>
+<main>
+ <div class="notice"><b>หมายเหตุสำคัญ:</b> ข้อมูลกิจกรรมยึดตาม Excel ที่ให้มา แต่ไฟล์ต้นทางยังมีชื่อ TOHO HOTEL EBISU ในบางรายละเอียด จึงใช้โรงแรม Arashi เป็นหมุดฐานใหม่ และทำเครื่องหมายเส้นทางจาก/ถึงโรงแรมให้ตรวจสอบอีกครั้งก่อนเดินทาง</div>
+ <div class="daystrip" id="daystrip"></div>
+ <section class="panel">
+  <div class="panelhead"><div><h2 id="dayTitle">ภาพรวมทุกวัน</h2><div class="muted" id="daySummary">เลือกวันเพื่อดูตำแหน่งสถานที่และลำดับการเดินทาง</div></div><div class="pill" style="color:#2764a5;border-color:#d9e5f1">MAP</div></div>
+  <div id="map"></div>
+  <div class="mapnote">เส้นเชื่อมระหว่างหมุดเป็นเส้นแสดงลำดับ ไม่ใช่เส้นทางถนนจริง · ระยะที่แสดงเป็นระยะเส้นตรงโดยประมาณ · แตะปุ่ม Google Maps เพื่อดูเส้นทางจริง</div>
+  <div class="legend" id="legend"></div>
+  <div class="actions">
+   <a class="btn primary" id="openDayMap" target="_blank" rel="noopener">เปิดเส้นทางหลักใน Google Maps ↗</a>
+   <button class="btn" id="showAll">ดูทุกวัน</button>
+  </div>
+  <div class="stats" id="stats"></div>
+ </section>
+ <div class="desktopgrid">
+  <section class="panel">
+   <div class="panelhead"><div><h2>ลำดับสถานที่</h2><div class="muted">แตะหมุดหรือเปิด Google Maps เพื่อดูทางจริง</div></div></div>
+   <div class="list" id="stops"></div>
+  </section>
+  <section class="panel">
+   <div class="panelhead"><div><h2>การเดินทางระหว่างจุด</h2><div class="muted">แยกการเดินเท้าและระบบขนส่งสาธารณะ</div></div></div>
+   <div class="list" id="legs"></div>
+  </section>
+ </div>
+ <details class="panel">
+  <summary>ภาพรวมทั้งทริปและข้อควรตรวจสอบ <span>＋</span></summary>
+  <div class="inside">
+   <p class="muted">เลือกวันที่ด้านบนเพื่อดูแต่ละพื้นที่บนแผนที่ หรือกด “ดูทุกวัน” เพื่อแสดงหมุดทั้งหมดโดยใช้สีแยกวัน</p>
+   <ul class="muted">
+    <li>ระยะบนแผนที่เป็นระยะเส้นตรงระหว่างพิกัด ไม่ใช่ระยะเดินตามถนน</li>
+    <li>เส้นทางรถไฟแสดงเป็นลำดับสถานีและคำอธิบายจาก Excel ไม่ใช่แนวรางรถไฟจริง</li>
+    <li>เวลาเดินทางจริง ตารางรถ และค่าโดยสารควรตรวจใน Google Maps / ผู้ให้บริการอีกครั้ง</li>
+    <li>วันที่ 8 มีจุด Katsuo-ji และ Osaka Castle อยู่คนละโซน ควรพิจารณาความเหนื่อยและเวลาเดินทาง</li>
+    <li>วันที่ 9 USJ ใช้เวลาทั้งวันตามต้นฉบับ</li>
+    <li>วันที่ 11 งานไฟ Nakanoshima เป็นตัวเลือก ไม่ใช่กิจกรรมหลัก</li>
+   </ul>
+  </div>
+ </details>
+ <div class="footer">Made for personal use · Map tiles © OpenStreetMap contributors · Route links open Google Maps</div>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+const DAYS = [{"date": "5 ธ.ค. (เสาร์)", "city": "Osaka", "title": "Arrival · Kuromon · Namba", "summary": "เดินทางถึง KIX ฝากกระเป๋า แล้วเที่ยวโซนตลาด–นัมบะ–ชินไซบาชิ–โดทงโบริ", "points": [["Kansai International Airport (KIX)", "สนามบิน / จุดเริ่มต้น", 34.4347, 135.244, "09:15", "รับกระเป๋าและผ่าน ตม.", "transit"], ["Hotel Arashi Nippombashi 2 No.008", "โรงแรม / ฝากกระเป๋า", 34.65665, 135.50565, "ประมาณ 10:30–11:30", "ที่อยู่ 5-6-19 Nipponbashi, Naniwa Ward, Osaka", "transit"], ["Kuromon Market", "ตลาดอาหาร", 34.6658, 135.5065, "12:00–14:00", "เดินชิมอาหารทะเล ผลไม้ และอาหารท้องถิ่น", "walk"], ["Namba Yasaka Shrine", "ศาลเจ้า", 34.6625, 135.4959, "14:00–14:45", "เดินจาก Kuromon Market ตามแผนเดิม", "walk"], ["Shinsaibashi-suji", "ย่านช้อปปิ้ง", 34.6741, 135.5016, "15:00–17:30", "เดินหรือใช้ Midosuji Line จาก Namba 1 สถานี", "walk"], ["Dotonbori / Glico Sign", "ย่านอาหารและแลนด์มาร์ก", 34.6687, 135.5013, "17:30–21:00", "ถ่ายรูปป้ายกูลิโกะ เดินเล่น และรับประทานอาหารเย็น", "walk"]], "legs": [["KIX", "Hotel Arashi Nippombashi 2 No.008", "transit", "เส้นทางจากสนามบินไปโรงแรมต้องตรวจใหม่ตามที่อยู่โรงแรมใหม่"], ["Hotel Arashi Nippombashi 2 No.008", "Kuromon Market", "walk", "เดินทางจากโรงแรมไปตลาด"], ["Kuromon Market", "Namba Yasaka Shrine", "walk", "แผนเดิมระบุเดินประมาณ 15 นาที / ราว 1 กม."], ["Namba Yasaka Shrine", "Shinsaibashi-suji", "walk", "เดินผ่านย่าน Namba หรือใช้รถไฟ 1 สถานี"], ["Shinsaibashi-suji", "Dotonbori / Glico Sign", "walk", "เดินต่อไปยังโดทงโบริ"]]}, {"date": "6 ธ.ค. (อาทิตย์)", "city": "Nara + Uji", "title": "Nara · Uji", "summary": "เที่ยว Nara Park, Todaiji, Kasuga Taisha แล้วเดินทางต่อ Uji", "points": [["Hotel Arashi Nippombashi 2 No.008", "โรงแรม / จุดเริ่มต้น", 34.65665, 135.50565, "ประมาณ 07:00", "ออกจากโรงแรมไป Ebisucho Station", "walk"], ["Kintetsu-Nippombashi Station", "สถานีรถไฟ", 34.666, 135.507, "ช่วงเช้า", "ต่อ Kintetsu Railway ไป Kintetsu-Nara", "transit"], ["Nara Park", "สวนสาธารณะ", 34.6851, 135.843, "08:00–09:00", "เดินชมสวนและกวาง", "walk"], ["Todai-ji Temple", "วัด", 34.689, 135.8398, "09:00–10:30", "ค่าเข้าชมแยกต่างหาก", "walk"], ["Kasuga Taisha", "ศาลเจ้า", 34.6813, 135.8485, "10:30–12:00", "เดินจาก Todaiji หรือใช้รถบัสหากต้องการลดระยะเดิน", "walk"], ["JR Nara Station", "สถานีรถไฟ", 34.6805, 135.82, "12:00–14:00", "รับประทานอาหารกลางวันและเดินทางไป JR Uji ด้วย JR Nara Line", "transit"], ["Byodo-in Temple", "วัด", 34.8893, 135.8077, "14:30–15:30", "เดินจาก JR Uji Station", "walk"], ["Uji Omotesando", "ถนนร้านค้า", 34.889, 135.8065, "15:30–17:00", "ลองมัทฉะ ขนมชาเขียว และของฝาก", "walk"], ["Keihan Uji Station", "สถานีรถไฟ", 34.895, 135.8072, "17:00 เป็นต้นไป", "ข้ามสะพาน Uji แล้วต่อ Keihan ผ่าน Chushojima และ Kitahama กลับ Ebisucho", "transit"]], "legs": [["Hotel Arashi Nippombashi 2 No.008", "Kintetsu-Nippombashi Station", "walk", "เดินไปสถานีใกล้โรงแรม"], ["Kintetsu-Nippombashi Station", "Nara Park", "transit", "Kintetsu Railway ไป Kintetsu-Nara แล้วเดินเข้าสวน"], ["Nara Park", "Todai-ji Temple", "walk", "เดินภายในโซน Nara Park"], ["Todai-ji Temple", "Kasuga Taisha", "walk", "เดินหรือใช้รถบัสท้องถิ่น"], ["Kasuga Taisha", "JR Nara Station", "transit", "เดินหรือนั่งรถบัสไปสถานี JR Nara"], ["JR Nara Station", "Byodo-in Temple", "transit", "JR Nara Line ไป JR Uji แล้วเดิน"], ["Byodo-in Temple", "Uji Omotesando", "walk", "เดินเที่ยวถนนหน้าวัด"], ["Uji Omotesando", "Keihan Uji Station", "walk", "เดินข้ามสะพาน Uji ไปสถานี"]]}, {"date": "7 ธ.ค. (จันทร์)", "city": "Kyoto", "title": "Fushimi Inari · Higashiyama · Gion", "summary": "เที่ยวจาก Fushimi Inari ไป Kiyomizu และย่านเมืองเก่า ต่อเนื่องไป Gion", "points": [["Hotel Arashi Nippombashi 2 No.008", "โรงแรม / จุดเริ่มต้น", 34.65665, 135.50565, "ประมาณ 06:50", "ออกจากโรงแรมไป Ebisucho Station", "walk"], ["Fushimi Inari Taisha", "ศาลเจ้า", 34.9671, 135.7727, "08:00–09:45", "เดินจากสถานีเข้าสู่ศาลเจ้า", "walk"], ["Fushimi-Inari Station", "สถานีรถไฟ", 34.967, 135.7707, "09:45–10:15", "Keihan Railway ไป Kiyomizu-Gojo Station", "transit"], ["Kiyomizu-Gojo Station", "สถานีรถไฟ", 34.995, 135.7705, "09:45–10:15", "แนะนำต่อแท็กซี่ขึ้นไปบริเวณวัดเพื่อลดการเดินขึ้นเนิน", "transit"], ["Kiyomizu-dera", "วัด", 34.9949, 135.785, "10:15–12:15", "ค่าเข้าชมแยกต่างหาก", "walk"], ["Sannenzaka", "ถนนเมืองเก่า", 34.9983, 135.78, "13:00–14:00", "ถนนเก่า ร้านค้า และจุดถ่ายภาพ", "walk"], ["Ninenzaka", "ถนนเมืองเก่า", 34.9974, 135.7814, "14:00–15:00", "เดินต่อจาก Sannenzaka", "walk"], ["Yasaka Shrine", "ศาลเจ้า", 35.0036, 135.7785, "15:00–15:45", "ชมศาลเจ้าและถ่ายภาพ", "walk"], ["Gion / Hanamikoji", "ย่านเมืองเก่า", 35.0035, 135.775, "15:45–18:00", "เดินเที่ยวบรรยากาศย่าน Gion", "walk"], ["Kawaramachi", "ย่านช้อปปิ้ง", 35.0038, 135.7683, "15:45–18:00", "เดินต่อไปย่าน Kawaramachi ตามเวลาและแรงที่เหลือ", "walk"], ["Gion-Shijo Station", "สถานีรถไฟ", 35.003, 135.7735, "18:00 เป็นต้นไป", "Keihan Railway ไป Kitahama แล้วต่อ Sakaisuji Line กลับ Ebisucho", "transit"]], "legs": [["Hotel Arashi Nippombashi 2 No.008", "Fushimi Inari Taisha", "transit", "Sakaisuji Line ไป Kitahama แล้ว Keihan Railway ไป Fushimi-Inari"], ["Fushimi Inari Taisha", "Kiyomizu-dera", "transit", "Keihan ไป Kiyomizu-Gojo แล้วต่อแท็กซี่ขึ้นวัด"], ["Kiyomizu-dera", "Sannenzaka", "walk", "เดินลงสู่ย่านเมืองเก่า"], ["Sannenzaka", "Ninenzaka", "walk", "เดินต่อระหว่างถนนเก่า"], ["Ninenzaka", "Yasaka Shrine", "walk", "เดินต่อไปทางศาลเจ้า"], ["Yasaka Shrine", "Gion / Hanamikoji", "walk", "เดินเที่ยวในย่าน Gion"], ["Gion / Hanamikoji", "Kawaramachi", "walk", "เดินต่อไปย่าน Kawaramachi"], ["Kawaramachi", "Gion-Shijo Station", "walk", "เดินไปสถานีเพื่อกลับ Osaka"]]}, {"date": "8 ธ.ค. (อังคาร)", "city": "Minoh + Osaka", "title": "Katsuo-ji · Osaka Castle · Umeda", "summary": "ไป Katsuo-ji ก่อน แล้วกลับเข้าเมืองตามลำดับเดิมในไฟล์", "points": [["Hotel Arashi Nippombashi 2 No.008", "โรงแรม / จุดเริ่มต้น", 34.65665, 135.50565, "ประมาณ 08:15", "ไฟล์เดิมระบุเริ่มจาก Daikokucho Station", "walk"], ["Minoh-Kayano Station", "สถานีรถไฟ", 34.8184, 135.4957, "09:00 โดยประมาณ", "Midosuji / Kita-Osaka Kyuko แล้วต่อ Hankyu Bus", "transit"], ["Katsuo-ji Temple", "วัด", 34.8643, 135.4933, "09:30–11:30", "รถบัสวิ่งไม่ถี่ ควรตรวจสอบรอบก่อนออกเดินทาง", "walk"], ["Osaka Castle Park", "สวน / จุดถ่ายภาพ", 34.6873, 135.5259, "13:30–14:45", "ตามแผนเดิมเน้นถ่ายภาพปราสาทจากด้านนอก", "walk"], ["Tanimachi 4-chome Station", "สถานีรถไฟ", 34.6815, 135.526, "ช่วงบ่าย", "Tanimachi Line กลับ Higashi-Umeda", "transit"], ["Grand Front Osaka", "ศูนย์การค้า", 34.7054, 135.4903, "14:45–16:00", "เดินเล่นหรือพักแถว Umeda", "walk"], ["Umeda Sky Building", "จุดชมวิว", 34.7053, 135.489, "16:00–18:00", "ชมวิวและพระอาทิตย์ตกตามแผนเดิม", "walk"], ["Osaka Station / Umeda", "สถานี / ย่านเมือง", 34.7025, 135.4959, "18:00–20:30", "รับประทานอาหารเย็นและเดินทางกลับโรงแรม", "transit"]], "legs": [["Hotel Arashi Nippombashi 2 No.008", "Minoh-Kayano Station", "transit", "เส้นทางรถไฟและรถบัสไป Katsuo-ji ควรตรวจรอบรถก่อนเดินทาง"], ["Minoh-Kayano Station", "Katsuo-ji Temple", "transit", "ต่อ Hankyu Bus หรือแท็กซี่"], ["Katsuo-ji Temple", "Osaka Castle Park", "transit", "ช่วงเช้ากลับเข้าเมืองและต่อไป Osaka Castle ตามแผนเดิม"], ["Osaka Castle Park", "Grand Front Osaka", "transit", "กลับ Umeda ด้วยรถไฟใต้ดิน"], ["Grand Front Osaka", "Umeda Sky Building", "walk", "เดินไป Umeda Sky Building"], ["Umeda Sky Building", "Osaka Station / Umeda", "walk", "เดินกลับย่านสถานี"]]}, {"date": "9 ธ.ค. (พุธ)", "city": "Osaka", "title": "Universal Studios Japan", "summary": "ใช้เวลาทั้งวันในสวนสนุก ไม่ใส่สถานที่อื่นเพิ่ม", "points": [["Hotel Arashi Nippombashi 2 No.008", "โรงแรม / จุดเริ่มต้น", 34.65665, 135.50565, "ก่อนสวนสนุกเปิด", "เดินทางไปสถานีเพื่อไป USJ", "walk"], ["Shin-Imamiya Station", "สถานีรถไฟ", 34.6493, 135.5065, "ช่วงเช้า", "ไฟล์เดิมระบุ JR Osaka Loop Line ไป Nishikujo", "transit"], ["Nishikujo Station", "สถานีเปลี่ยนสาย", 34.682, 135.466, "ช่วงเช้า", "เปลี่ยนเป็น JR Yumesaki Line", "transit"], ["Universal City Station", "สถานีรถไฟ", 34.6674, 135.439, "ช่วงเช้า", "เดินเข้าสู่สวนสนุก", "walk"], ["Universal Studios Japan", "สวนสนุก", 34.6654, 135.4323, "ตลอดวัน", "วางแผนโซนและเครื่องเล่นภายในสวนสนุกแยกต่างหาก", "walk"]], "legs": [["Hotel Arashi Nippombashi 2 No.008", "Universal Studios Japan", "transit", "เปิด Google Maps โหมดขนส่งสาธารณะเพื่อดูการต่อรถจากโรงแรมใหม่"]]}, {"date": "10 ธ.ค. (พฤหัสบดี)", "city": "Kobe", "title": "Nunobiki · Sannomiya · Harbor", "summary": "เที่ยวกระเช้าและสวนสมุนไพร จากนั้นไปย่าน Sannomiya, Chinatown และท่าเรือ", "points": [["Hotel Arashi Nippombashi 2 No.008", "โรงแรม / จุดเริ่มต้น", 34.65665, 135.50565, "ประมาณ 08:30", "เดินทางไป Ebisucho / Nippombashi เพื่อขึ้นรถไฟ", "walk"], ["Shin-Kobe Station", "สถานีรถไฟใต้ดิน", 34.7065, 135.1955, "ช่วงเช้า", "จาก Sannomiya ต่อ Kobe Municipal Subway 1 สถานี", "transit"], ["Nunobiki Ropeway", "สถานีกระเช้า", 34.7065, 135.1942, "09:30–12:00", "ขึ้นกระเช้าไป Kobe Herb Gardens", "walk"], ["Kobe Herb Gardens", "สวนสมุนไพร", 34.7163, 135.193, "09:30–12:00", "ค่า Ropeway และสวนแยกต่างหาก", "walk"], ["Sannomiya", "ย่านใจกลางเมือง", 34.6943, 135.1955, "12:00–16:00", "รับประทาน Kobe Beef และเดินเล่นในเมือง", "walk"], ["Nankinmachi Chinatown", "ไชน่าทาวน์", 34.6883, 135.1896, "ช่วงบ่าย", "แวะชิมของว่างระหว่างทาง", "walk"], ["Meriken Park", "สวนริมท่าเรือ", 34.6827, 135.1877, "16:00–18:00", "ชมบริเวณท่าเรือและถ่ายภาพ", "walk"], ["Kobe Port Tower", "แลนด์มาร์ก", 34.6828, 135.1868, "16:00–18:00", "ชม Kobe Port Tower", "walk"], ["Harborland / Mosaic", "ย่านท่าเรือและร้านค้า", 34.6796, 135.1804, "18:00–20:00", "ชมวิวท่าเรือช่วงค่ำและรับประทานอาหารเย็น", "walk"], ["Kobe Station", "สถานีรถไฟ", 34.6795, 135.1789, "20:00–21:30", "เดินทางกลับ Osaka ด้วย JR", "transit"]], "legs": [["Hotel Arashi Nippombashi 2 No.008", "Shin-Kobe Station", "transit", "Sakaisuji Line ไป Nippombashi ต่อ Hanshin Namba Line ไป Sannomiya แล้วต่อ Subway"], ["Shin-Kobe Station", "Nunobiki Ropeway", "walk", "เดินไปสถานีกระเช้า"], ["Nunobiki Ropeway", "Kobe Herb Gardens", "walk", "ขึ้นกระเช้า"], ["Kobe Herb Gardens", "Sannomiya", "transit", "ลงกระเช้าและกลับเข้า Sannomiya"], ["Sannomiya", "Nankinmachi Chinatown", "walk", "เดินผ่านย่านใจกลางเมือง"], ["Nankinmachi Chinatown", "Meriken Park", "walk", "เดินไปท่าเรือ"], ["Meriken Park", "Harborland / Mosaic", "walk", "เดินเลียบอ่าวไป Harborland"], ["Harborland / Mosaic", "Kobe Station", "walk", "เดินไปสถานี JR เพื่อกลับ Osaka"]]}, {"date": "11 ธ.ค. (ศุกร์)", "city": "Rinku + Osaka", "title": "Rinku Outlets · Abeno · Shinsekai", "summary": "ช้อปปิ้ง Rinku กลับมาเก็บของที่โรงแรม แล้วไป Abeno Harukas และ Shinsekai", "points": [["Hotel Arashi Nippombashi 2 No.008", "โรงแรม / จุดเริ่มต้น", 34.65665, 135.50565, "ก่อน 10:00", "เดินไป Shin-Imamiya หรือสถานีที่เหมาะสมตามเส้นทางใหม่", "walk"], ["Rinku-Town Station", "สถานีรถไฟ", 34.4105, 135.2977, "10:00–14:30", "Nankai Airport Express จาก Shin-Imamiya", "transit"], ["Rinku Premium Outlets", "เอาต์เล็ต", 34.41, 135.2977, "10:00–14:30", "ช้อปปิ้งและรับประทานอาหารกลางวัน", "walk"], ["Shin-Imamiya Station", "สถานีรถไฟ", 34.6493, 135.5065, "14:30–16:00", "กลับมาวางถุงช้อปปิ้งที่โรงแรม", "transit"], ["Abeno Harukas 300", "จุดชมวิว", 34.6462, 135.5137, "16:00–18:00", "ขึ้นชมวิวเมือง Osaka", "walk"], ["Shinsekai / Tsutenkaku", "ย่านและแลนด์มาร์ก", 34.6525, 135.5063, "18:00–20:00", "เดินเล่นและรับประทานอาหารเย็น", "walk"], ["Yodoyabashi / Nakanoshima", "ย่านจัดงานไฟประดับ (ตัวเลือก)", 34.6937, 135.5022, "ตัวเลือกหลัง 20:00", "OSAKA Hikari no Renaissance ตามหมายเหตุในไฟล์", "optional"]], "legs": [["Hotel Arashi Nippombashi 2 No.008", "Rinku Premium Outlets", "transit", "เปิด Google Maps โหมดขนส่งสาธารณะจากโรงแรมใหม่"], ["Rinku Premium Outlets", "Hotel Arashi Nippombashi 2 No.008", "transit", "กลับไปฝากถุงช้อปปิ้งที่โรงแรม"], ["Hotel Arashi Nippombashi 2 No.008", "Abeno Harukas 300", "transit", "จากโรงแรมไป Tennoji / Abeno"], ["Abeno Harukas 300", "Shinsekai / Tsutenkaku", "walk", "เดินไป Shinsekai หรือใช้แท็กซี่หากเหนื่อย"], ["Shinsekai / Tsutenkaku", "Yodoyabashi / Nakanoshima", "transit", "เฉพาะกรณีเลือกไปงานไฟประดับ"]]}, {"date": "12 ธ.ค. (เสาร์)", "city": "Osaka · KIX", "title": "Namba · Airport · Return", "summary": "ซื้อของฝากช่วงเช้า กลับรับสัมภาระ และเดินทางถึงสนามบินก่อน 14:00", "points": [["Hotel Arashi Nippombashi 2 No.008", "โรงแรม / จุดเริ่มต้น", 34.65665, 135.50565, "ช่วงเช้า", "เก็บสัมภาระและ Check-out", "walk"], ["Namba / Shinsaibashi", "ย่านช้อปปิ้ง", 34.6662, 135.501, "09:30–11:30", "ซื้อของฝากและเดินเล่นช่วงสุดท้าย", "walk"], ["Hotel Arashi Nippombashi 2 No.008", "โรงแรม / รับสัมภาระ", 34.65665, 135.50565, "11:30–12:30", "กลับมารับกระเป๋า", "walk"], ["Shin-Imamiya Station", "สถานีรถไฟ", 34.6493, 135.5065, "ประมาณ 13:00", "ขึ้น Nankai Rapi:t ไป KIX", "transit"], ["Kansai International Airport (KIX)", "สนามบิน / จุดสิ้นสุด", 34.4347, 135.244, "12:45–13:45", "ตั้งเป้าถึงสนามบินก่อน 14:00", "transit"]], "legs": [["Hotel Arashi Nippombashi 2 No.008", "Namba / Shinsaibashi", "transit", "เปิด Google Maps เพื่อดูเส้นทางจากโรงแรม"], ["Namba / Shinsaibashi", "Hotel Arashi Nippombashi 2 No.008", "transit", "กลับไปรับสัมภาระ"], ["Hotel Arashi Nippombashi 2 No.008", "Kansai International Airport (KIX)", "transit", "Nankai Rapi:t จาก Shin-Imamiya ตามแผนเดิม แต่ตรวจเส้นทางไปสถานีจากโรงแรมใหม่"]]}];
+const colors=['#2674c7','#179b78','#d97706','#8b5cf6','#d14b59','#0f8b9a','#b45309','#64748b'];
+const map=L.map('map',{zoomControl:false,scrollWheelZoom:false}).setView([34.83,135.50],8);
+L.control.zoom({position:'topright'}).addTo(map);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+let markerLayer=L.layerGroup().addTo(map), lineLayer=L.layerGroup().addTo(map), active=-1;
+const hotelName='Hotel Arashi Nippombashi 2 No.008';
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function gmSearch(name){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(name+' Japan');}
+function gmDir(a,b,mode){return 'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(a+' Japan')+'&destination='+encodeURIComponent(b+' Japan')+'&travelmode='+(mode==='walk'?'walking':'transit');}
+function distance(a,b){const R=6371,rad=x=>x*Math.PI/180;let dLat=rad(b[2]-a[2]),dLon=rad(b[3]-a[3]),x=Math.sin(dLat/2)**2+Math.cos(rad(a[2]))*Math.cos(rad(b[2]))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(x));}
+function iconFor(n,color){return L.divIcon({className:'',html:`<div class="pin" style="background:${color}"><span>${n}</span></div>`,iconSize:[28,34],iconAnchor:[14,30],popupAnchor:[0,-28]});}
+function renderTabs(){let el=document.getElementById('daystrip');el.innerHTML=DAYS.map((d,i)=>`<button class="daybtn ${active===i?'active':''}" data-day="${i}">${d.date.split(' ')[0]}<br><small>${d.city.split(' ')[0]}</small></button>`).join('')+`<button class="daybtn ${active===-1?'active':''}" data-day="-1">All<br><small>Map</small></button>`;el.querySelectorAll('button').forEach(b=>b.onclick=()=>selectDay(Number(b.dataset.day)));}
+function selectDay(i){active=i;renderTabs();render();}
+function render(){
+ markerLayer.clearLayers();lineLayer.clearLayers();
+ const shown=active<0?DAYS.map((d,i)=>({d,i})): [{d:DAYS[active],i:active}];
+ let all=[],totalStops=0;
+ shown.forEach(({d,i})=>{
+  let coords=[];
+  d.points.forEach((p,j)=>{
+   
+   const ll=[p[2],p[3]];coords.push(ll);all.push(ll);totalStops++;
+   const m=L.marker(ll,{icon:iconFor(j+1,colors[i])}).bindPopup(`<b>${esc(p[0])}</b><br>${esc(p[1])}<br>${esc(p[4])}<br><a target="_blank" rel="noopener" href="${gmSearch(p[0])}">เปิดใน Google Maps ↗</a>`);
+   m.addTo(markerLayer);
+  });
+  if(active>=0 && coords.length>1){L.polyline(coords,{color:colors[i],weight:4,opacity:.8,dashArray:'7 7'}).addTo(lineLayer);}
+  if(active<0 && coords.length>1){L.polyline(coords,{color:colors[i],weight:2,opacity:.55,dashArray:'4 7'}).addTo(lineLayer);}
+ });
+ if(all.length){let b=L.latLngBounds(all);map.fitBounds(b.pad(active < 0 ? 0.12 : 0.2),{maxZoom:active<0?10:14});}
+ if(active<0){
+  document.getElementById('dayTitle').textContent='ภาพรวมทุกวัน';
+  document.getElementById('daySummary').textContent='หมุดทุกวันใช้สีแยกกัน · เลือกวันที่ด้านบนเพื่อดูเส้นทางรายวัน';
+  document.getElementById('stops').innerHTML='<div class="muted">เลือกวันที่ด้านบนเพื่อดูรายการสถานที่ตามลำดับเวลา</div>';
+  document.getElementById('legs').innerHTML='<div class="muted">เลือกวันที่เพื่อดูการเดินทางระหว่างจุด</div>';
+  document.getElementById('openDayMap').style.display='none';
+  document.getElementById('stats').innerHTML=`<div class="stat"><b>8 วัน</b><span>ช่วงวันที่ 5–12 ธ.ค.</span></div><div class="stat"><b>${totalStops}</b><span>หมุดสถานที่รวม</span></div><div class="stat"><b>4 เมืองหลัก</b><span>Osaka · Nara · Kyoto · Kobe</span></div>`;
+  document.getElementById('legend').innerHTML=DAYS.map((d,i)=>`<span><i class="dot" style="background:${colors[i]}"></i>${d.date.split(' ')[0]} · ${d.city}</span>`).join('');
+  return;
+ }
+ const d=DAYS[active],color=colors[active];
+ document.getElementById('dayTitle').textContent=d.date+' · '+d.title;
+ document.getElementById('daySummary').textContent=d.summary;
+ document.getElementById('openDayMap').style.display='inline-flex';
+ const valid=d.points;
+ const origin=valid[0][0],dest=valid[valid.length-1][0];
+ const mids=valid.slice(1,-1).slice(0,3).map(p=>p[0]+' Japan').join('|');
+ document.getElementById('openDayMap').href='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(origin+' Japan')+'&destination='+encodeURIComponent(dest+' Japan')+(mids?'&waypoints='+encodeURIComponent(mids):'')+'&travelmode=transit';
+ let html='';
+ valid.forEach((p,j)=>{
+  let prev=valid[j-1],dist=prev?distance(prev,p).toFixed(1)+' กม. จากจุดก่อนหน้า':'จุดเริ่มต้น';
+  html+=`<div class="stop"><div class="num" style="background:${color}">${j+1}</div><div><div class="stopname">${esc(p[0])}</div><div class="stopmeta">${esc(p[1])} · ${esc(p[5])}<br>${dist}</div><div class="stoplinks"><a class="btn small" target="_blank" rel="noopener" href="${gmSearch(p[0])}">ดูแผนที่</a>${prev?`<a class="btn small" target="_blank" rel="noopener" href="${gmDir(prev[0],p[0],p[6])}">เส้นทางจากจุดก่อน</a>`:''}</div></div><div class="time">${esc(p[4])}</div></div>`;
+ });
+ document.getElementById('stops').innerHTML=html;
+ document.getElementById('legs').innerHTML=d.legs.map(l=>`<div class="leg"><div class="mode ${l[2]}">${l[2]==='walk'?'เดิน':'รถไฟ / ต่อรถ'}</div><div class="legmain"><div class="legtitle">${esc(l[0])} → ${esc(l[1])}</div><div class="legdesc">${esc(l[3])}</div><div class="stoplinks"><a class="btn small" target="_blank" rel="noopener" href="${gmDir(l[0],l[1],l[2])}">เปิดเส้นทางใน Google Maps ↗</a></div></div></div>`).join('');
+ let dists=[];for(let j=1;j<valid.length;j++)dists.push(distance(valid[j-1],valid[j]));
+ let total=dists.reduce((a,b)=>a+b,0);
+ document.getElementById('stats').innerHTML=`<div class="stat"><b>${valid.length}</b><span>สถานที่ / จุดแวะ</span></div><div class="stat"><b>${total.toFixed(1)} กม.</b><span>ผลรวมระยะเส้นตรงระหว่างจุด</span></div><div class="stat"><b>${d.legs.length}</b><span>ช่วงการเดินทางในแผน</span></div>`;
+ document.getElementById('legend').innerHTML=`<span><i class="dot" style="background:${color}"></i>${d.city}</span><span>① ลำดับสถานที่ตามแผน</span>`;
+}
+document.getElementById('showAll').onclick=()=>selectDay(-1);
+renderTabs();render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
