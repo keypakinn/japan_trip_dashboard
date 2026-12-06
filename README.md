@@ -1,20 +1,13 @@
-# Japan Trip Dashboard 2026
+# Japan Trip Dashboard v4
 
-Personal mobile-first itinerary map for iPhone.
+ต่อยอดจาก v3 (ภาพรวม + ฟิลเตอร์วัน) ข้อมูลหลักยังมาจาก `JP - Osaka.xlsx`
 
-## Publish with GitHub Pages
-1. Create a new GitHub repository (Public, because standard GitHub Pages sites are public).
-2. Upload all files in this folder to the repository root: `index.html`, `manifest.json`, `sw.js`, `icon-180.png`.
-3. In the repository, open Settings → Pages.
-4. Under Build and deployment, choose Deploy from a branch.
-5. Select `main` and `/(root)`, then Save.
-6. Wait for GitHub Pages to publish and open the provided HTTPS URL in Safari on iPhone.
-7. In Safari, tap Share → Add to Home Screen → Add.
+## v4 เพิ่มอะไร
+- **รูปไฮไลต์ของแต่ละสถานที่** ในการ์ดรายวัน หมุดบนแผนที่ และ popup ในหน้าภาพรวม โหลดจาก Wikipedia ตอนเปิดหน้าเว็บ (ต้องมีอินเทอร์เน็ต, จำไว้ในเครื่อง) ถ้าได้รูปไม่ตรง แก้ที่ `PHOTO_OVERRIDE` ในไฟล์ `index.html` (ใส่ URL รูปของสถานที่นั้น) หรือแก้คำค้นใน `WQ`
+- **ปรับวันที่ 8 ธ.ค.:** Katsuo-ji = ต้องไป · ปราสาทโอซาก้า / Umeda Sky+ตลาดคริสต์มาส / Midosuji ฝั่ง Umeda = ตัวเลือก 1–3
+- **ปรับวันที่ 11 ธ.ค.:** Rinku เหมือนเดิม แล้วต่อ Tenshiba → Hozenji Yokocho → Dotonbori → Shinsaibashi → Midosuji Illumination · Abeno Harukas และ Shinsekai เป็นตัวเลือก
+- ป้าย ⭐ ต้องไป/อยากไป, ตัวเลือก, เพิ่มใหม่, และกล่อง 💡 เหตุผลด้านเวลา
+- รูปใช้เพื่อดูส่วนตัว ไม่ควรเผยแพร่ต่อ (ลิขสิทธิ์เป็นของเจ้าของรูปบน Wikipedia/Wikimedia Commons)
 
-## Notes
-- Uses OpenStreetMap tiles via Leaflet; internet access is required for map tiles.
-- Map connecting lines are sequence indicators, not road or rail geometry.
-- Distances shown are approximate straight-line distances between pin coordinates, not walking distances.
-- Google Maps links open place search or transit/walking directions for live routing.
-- The source workbook still referenced TOHO HOTEL EBISU in some details. The dashboard uses Hotel Arashi Nippombashi 2 No.008 as the hotel pin; re-check hotel-to-station directions before travel.
-- Approximate pin coordinates are used for visual orientation; verify exact entrance/gate locations in Google Maps.
+## เผยแพร่ (GitHub Pages)
+อัปโหลดไฟล์ทั้งหมดไปที่ root ของ repo → Settings → Pages → Deploy from branch

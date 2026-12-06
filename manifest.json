@@ -1,15 +1,9 @@
 {
-  "name": "Japan Trip Dashboard 2026",
-  "short_name": "Japan Trip",
+  "name": "Japan Trip Dashboard v4",
+  "short_name": "Japan Trip v4",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#f2f5f8",
   "theme_color": "#10243a",
-  "icons": [
-    {
-      "src": "icon-180.png",
-      "sizes": "180x180",
-      "type": "image/png"
-    }
-  ]
+  "icons": [{"src":"icon-180.png","sizes":"180x180","type":"image/png"}]
 }
