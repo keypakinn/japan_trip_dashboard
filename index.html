@@ -3,367 +3,211 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <meta name="theme-color" content="#10243a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Japan Trip v4">
+<meta name="apple-mobile-web-app-title" content="Japan Trip">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
-<title>Japan Trip Dashboard v4 · Osaka 2026</title>
+<title>Japan Trip 2026 · Final</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
-:root{--navy:#10243a;--blue:#2764a5;--ink:#172536;--muted:#66768a;--bg:#f2f5f8;--card:#fff;--line:#e3e9ef;--green:#13866b;--orange:#d97706;--red:#c2413b;--purple:#7c4dbd;--shadow:0 8px 24px rgba(16,36,58,.08)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans Thai","Sarabun",sans-serif;line-height:1.45;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
-header{background:linear-gradient(145deg,#10243a,#214e78);color:#fff;padding:calc(16px + env(safe-area-inset-top)) 17px 16px;border-radius:0 0 24px 24px}
-.kicker{font-size:11px;letter-spacing:.12em;opacity:.75;font-weight:700}
-.headrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:5px}
-h1{font-size:23px;margin:0;font-weight:800}
-.pill{border:1px solid #ffffff55;border-radius:99px;padding:6px 10px;font-size:11px;white-space:nowrap}
-.sub{font-size:12px;color:#d6e4f1;margin-top:5px}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:13px}
-.kpi{background:#ffffff1a;border-radius:12px;padding:9px 8px}.kpi b{display:block;font-size:18px;line-height:1.1}.kpi span{font-size:10px;color:#cfe0ef}
-.bar{height:5px;background:#ffffff30;border-radius:9px;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:#7dd3b0;border-radius:9px}
-main{max-width:1000px;margin:auto;padding:12px}
-.hero{background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:14px 15px;margin:2px 0 12px;border-left:5px solid var(--orange)}
-.hero .lab{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--orange)}
-.hero .big{font-size:17px;font-weight:800;margin-top:3px}
-.hero .meta{font-size:12px;color:var(--muted);margin-top:3px}
-.hero .nx{margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);font-size:12.5px}
-.seg{display:flex;background:#e4eaf0;border-radius:13px;padding:3px;gap:3px;margin-bottom:10px}
-.seg button{flex:1;border:0;background:transparent;border-radius:10px;padding:9px 4px;font:inherit;font-size:12.5px;font-weight:700;color:#4c5d70}
-.seg button.on{background:#fff;color:var(--navy);box-shadow:0 2px 6px #10243a18}
-.daystrip{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 10px;scrollbar-width:none}.daystrip::-webkit-scrollbar{display:none}
-.daybtn{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:#4c5d70;border-radius:13px;padding:7px 11px;min-width:62px;font:inherit;font-weight:700;font-size:15px;text-align:center;position:relative}
-.daybtn small{display:block;font-size:10px;font-weight:600;opacity:.8}
-.daybtn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-.daybtn.today::after{content:"";position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--orange)}
-.daybtn.past{opacity:.6}
-.grid{display:grid;gap:12px}
-@media(min-width:820px){.grid.two{grid-template-columns:1.05fr .95fr;align-items:start}.sticky{position:sticky;top:10px}#map{height:560px!important}}
-.panel{background:var(--card);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
-.ph{padding:14px 15px 8px}.ph h2{margin:0;font-size:17px}.muted{color:var(--muted);font-size:12px}
-#map{height:300px;background:#e7edf2}
-.mapnote{font-size:10px;color:#718096;padding:7px 13px 10px}
-.tl{padding:4px 13px 12px}
-.row{display:grid;grid-template-columns:30px 1fr;gap:9px;padding:11px 0;border-bottom:1px solid var(--line);position:relative}
-.row:last-child{border:0}
-.num{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--blue);color:#fff;font-size:11px;font-weight:800;flex:none}
-.row.done .num{background:#9aa9b9}.row.done .pl{color:#6f7f90}.row.act{background:#fff8ec;margin:0 -13px;padding:11px 13px;border-left:4px solid var(--orange)}.row.act .num{background:var(--orange)}
-.t{font-size:11px;font-weight:700;color:#506276}
-.pl{font-size:14px;font-weight:750;margin-top:1px}
-.how{font-size:12px;color:#455568;margin-top:4px}
-.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-.chip{font-size:10.5px;font-weight:700;border-radius:8px;padding:3px 7px;background:#eef2f6;color:#4c5d70}
-.chip.ic{background:#e8f0fb;color:#245a94}.chip.free{background:#e6f5ef;color:#117356}.chip.tk{background:#f1e9fb;color:#6a3fa8}.chip.mix{background:#fff3df;color:#955a08}
-.chip.chg{background:#fdeceb;color:#a5342e}.chip.warn{background:#fff3df;color:#955a08}.chip.now{background:var(--orange);color:#fff}.chip.nxt{background:#dfeefb;color:#1d5a93}
-.note{font-size:11.5px;color:var(--muted);margin-top:6px}
-.chgbox{font-size:11.5px;background:#fff1f0;border-radius:9px;padding:6px 8px;margin-top:6px;color:#8e2f2a}
-.btns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.btn{border:0;background:#eaf1f8;color:#1b4f80;border-radius:10px;padding:7px 10px;font:inherit;font-weight:700;font-size:11.5px;text-decoration:none}
+:root{--navy:#10243a;--blue:#2563eb;--ink:#172536;--muted:#66768a;--bg:#f2f5f8;--line:#e3e9ef;--orange:#f59e0b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans Thai",sans-serif;line-height:1.45;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+.top{position:sticky;top:0;z-index:1200;background:var(--navy);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 10px 8px}
+.top1{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ttl{font-weight:800;font-size:15px;white-space:nowrap}.ttl small{font-weight:600;opacity:.7;font-size:11px;margin-left:5px}
+.seg{display:flex;background:#ffffff1f;border-radius:10px;padding:2px}
+.seg button{border:0;background:transparent;color:#cfe0ef;font:inherit;font-size:12.5px;font-weight:700;padding:6px 14px;border-radius:8px}
+.seg button.on{background:#fff;color:var(--navy)}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:8px 0 0;scrollbar-width:none}.strip::-webkit-scrollbar{display:none}
+.db{flex:0 0 auto;border:2px solid var(--c);background:transparent;color:#fff;border-radius:11px;padding:3px 10px;font:inherit;font-size:14px;font-weight:800;text-align:center;line-height:1.15;position:relative}
+.db small{display:block;font-size:9.5px;font-weight:600;opacity:.85}
+.db.on{background:var(--c);color:#fff}
+.db.today::after{content:"";position:absolute;top:3px;right:4px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px var(--c)}
+.db.all{--c:#94a3b8}.db.off{opacity:.45}
+.mapwrap{position:relative}
+#map,#ovmap{width:100%;background:#e7edf2}
+.next{position:absolute;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:900;background:#fff;border-radius:16px;box-shadow:0 6px 22px #10243a55;padding:11px 12px;display:flex;gap:10px;align-items:center}
+.next .tx{flex:1;min-width:0}
+.next .lab{font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--orange)}
+.next .pl{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.next .tm{font-size:12px;color:var(--muted)}
+.go{flex:none;background:var(--blue);color:#fff;border-radius:12px;padding:11px 14px;font-weight:800;font-size:13px;text-decoration:none}
+.hint{position:absolute;left:10px;top:10px;z-index:900;background:#fffffff0;border-radius:99px;padding:5px 10px;font-size:11px;font-weight:700;color:#4c5d70;box-shadow:0 2px 8px #0003}
+main{max-width:760px;margin:auto;padding:14px 12px}
+h2{font-size:18px;margin:2px 2px 2px}.sub{font-size:12px;color:var(--muted);margin:0 2px 10px}
+.row{display:grid;grid-template-columns:30px 1fr 58px;gap:10px;background:#fff;border-radius:16px;padding:12px;margin-bottom:9px;box-shadow:0 3px 12px #10243a0f;border-left:5px solid transparent}
+.row.done{opacity:.55}.row.act{border-left-color:var(--orange);background:#fffaf0}
+.num{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font-size:12px;font-weight:800}
+.row.done .num{background:#9aa9b9}.row.act .num{background:var(--orange)}
+.t{font-size:12px;font-weight:800;color:#506276}
+.pl{font-size:15.5px;font-weight:800;margin-top:1px}
+.how{font-size:12.5px;color:#3d4d60;margin-top:5px}
+.pay{display:inline-block;margin-top:6px;font-size:11px;font-weight:700;background:#eef2f6;color:#455568;border-radius:8px;padding:3px 8px}
+.note{font-size:12px;color:var(--muted);margin-top:6px}
+.btns{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
+.btn{border:0;background:#eaf1f8;color:#1b4f80;border-radius:10px;padding:8px 11px;font:inherit;font-weight:700;font-size:12px;text-decoration:none}
 .btn.p{background:var(--blue);color:#fff}
-details.more summary{font-size:11.5px;color:var(--blue);font-weight:700;margin-top:6px;cursor:pointer;list-style:none}
-details.more summary::-webkit-details-marker{display:none}
-.notice{background:#fff7e8;border:1px solid #f4d9a7;color:#76521b;padding:10px 12px;border-radius:13px;font-size:12px;margin-bottom:12px}
-.card{padding:13px 15px;border-bottom:1px solid var(--line)}.card:last-child{border:0}
-.card b{font-size:13.5px}.card p{margin:4px 0 0;font-size:12.5px;color:#455568}
-.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 15px;border-bottom:1px solid var(--line);font-size:13px}
-.chk input{width:20px;height:20px;margin-top:1px;accent-color:var(--green);flex:none}
-.chk.d span{text-decoration:line-through;color:#8a97a6}
-.chk small{display:block;color:var(--muted);font-size:11px}
-.dayh{padding:10px 15px 2px;font-size:12px;font-weight:800;color:var(--navy);background:#f6f8fb}
-.amt{font-weight:800;color:var(--navy)}
-.footer{font-size:10px;color:#7a8795;text-align:center;padding:16px 8px 4px}
-.pin{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 7px #0006;display:grid;place-items:center;color:#fff;font-weight:800;font-size:11px}
-.hidden{display:none}
-
-.thumb{display:block;width:100%;height:130px;object-fit:cover;border-radius:12px;margin-top:7px;background:#dbe6ef}
-.thumb:not(.real){object-fit:contain;height:64px}
+.thumb{width:58px;height:58px;border-radius:12px;object-fit:cover;background:#dbe6ef}
+.thumb:not(.real){object-fit:contain;padding:8px}
 .ppin{position:relative;width:46px;height:46px;border:3px solid var(--bc);border-radius:12px;background:#dbe6ef;box-shadow:0 2px 8px #0006}
 .ppin img{display:block;width:100%;height:100%;object-fit:cover;border-radius:8px}
 .ppin b{position:absolute;top:-11px;left:50%;transform:translateX(-50%);min-width:22px;height:22px;padding:0 4px;border-radius:99px;background:var(--bc);color:#fff;font-size:11px;display:grid;place-items:center;border:2px solid #fff}
-.pop img{display:block;width:190px;height:100px;object-fit:cover;border-radius:8px;margin-bottom:6px}
-.chip.must{background:#fff0c2;color:#7a5200}.chip.opt{background:#e9ecf1;color:#445266;border:1px dashed #9aa9b9}.chip.new{background:#e0f4ea;color:#0d6b4f}
-.tipbox{font-size:11.5px;background:#eef6ff;border-radius:9px;padding:6px 8px;margin-top:6px;color:#1d4a78}
-.row.optrow{opacity:.96}
-#ovmap{height:420px;background:#e7edf2}
-@media(min-width:820px){#ovmap{height:560px}}
-.ovchips{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 12px}
-.oc{border:2px solid var(--c);background:#fff;color:var(--ink);border-radius:11px;padding:6px 9px;font:inherit;font-size:12px;font-weight:700;display:flex;gap:6px;align-items:center}
-.oc i{width:11px;height:11px;border-radius:50%;background:var(--c);display:inline-block}
-.oc.on{background:var(--c);color:#fff}.oc.on i{background:#fff}
-.oc.ctl{--c:#94a3b8}
-.ovopts{display:flex;gap:14px;flex-wrap:wrap;padding:10px 14px;font-size:12px;align-items:center}
-.ovopts select{font:inherit;padding:3px 5px}
-.cl{padding:11px 15px;border-bottom:1px solid var(--line)}.cl:last-child{border:0}
-.cl b{font-size:13px}.cl .m{font-size:11px;color:var(--muted);margin-top:3px}
-.dtag{display:inline-block;color:#fff;border-radius:7px;padding:2px 7px;font-size:10.5px;font-weight:800;margin:3px 4px 0 0}
-.dp{width:20px;height:20px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 5px #0007;display:grid;place-items:center;color:#fff;font-size:10px;font-weight:800}
-.dp.h{border-radius:6px;background:#10243a;width:24px;height:24px;font-size:13px}
+.dp{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 5px #0007;display:grid;place-items:center;color:#fff;font-size:10px;font-weight:800}
+.pop img{display:block;width:180px;height:96px;object-fit:cover;border-radius:8px;margin-bottom:6px}
+.dayh{display:flex;align-items:center;gap:8px;font-weight:800;margin:16px 2px 6px;font-size:14px}.dayh i{width:12px;height:12px;border-radius:50%;background:var(--c);display:inline-block}
+.li{background:#fff;border-radius:12px;padding:9px 12px;margin-bottom:6px;font-size:13px;display:flex;gap:8px;border-left:5px solid var(--c)}.li span{color:var(--muted);font-size:11.5px;margin-left:auto;white-space:nowrap}
+.footer{font-size:10px;color:#7a8795;text-align:center;padding:14px 8px}
+.hidden{display:none}
 </style>
 </head>
 <body>
-<header>
- <div class="kicker">PERSONAL TRAVEL DASHBOARD · V4</div>
- <div class="headrow"><h1>Japan Trip 2026</h1><div class="pill">5–12 ธ.ค. · OSAKA BASE</div></div>
- <div class="sub" id="sub"></div>
- <div class="kpis" id="kpis"></div>
-</header>
-<main>
- <section class="hero" id="hero"></section>
- <div class="seg" id="seg">
-  <button data-t="ov" class="on">ภาพรวม</button>
-  <button data-t="plan">รายวัน</button>
-  <button data-t="chg">ที่เปลี่ยน</button>
-  <button data-t="pay">บัตร/ค่าใช้จ่าย</button>
- </div>
+<div class="top" id="top">
+ <div class="top1"><div class="ttl">Japan Trip 2026<small id="clock"></small></div>
+  <div class="seg" id="seg"><button data-v="day" class="on">รายวัน</button><button data-v="ov">ภาพรวม</button></div></div>
+ <div class="strip" id="strip"></div>
+</div>
 
- <div id="tab-ov">
-  <div class="panel">
-   <div class="ph"><h2>ภาพรวมทุกวัน</h2><div class="muted">แตะวันเพื่อเปิด/ปิดบนแผนที่ · 1 สี = 1 วัน</div></div>
-   <div class="ovchips" id="ovchips"></div>
-   <div id="ovmap"></div>
-   <div class="ovopts"><label>ระยะ "ใกล้กัน" <select id="rad"><option value="0.5">0.5 กม.</option><option value="1" selected>1 กม.</option><option value="2">2 กม.</option><option value="3">3 กม.</option></select></label>
-   <label><input type="checkbox" id="stn"> รวมสถานีรถไฟ</label></div>
-  </div>
-  <div class="panel" style="margin-top:12px"><div class="ph"><h2>ที่ใกล้กันแต่อยู่คนละวัน</h2><div class="muted" id="nearsum"></div></div><div id="near"></div></div>
-  <div class="panel" style="margin-top:12px"><div class="ph"><h2>สถานที่แยกตามวัน</h2><div class="muted">ตามลำดับใน Excel (ไม่รวมโรงแรม/สนามบิน)</div></div><div id="bydays"></div></div>
- </div>
- <div id="tab-plan" class="hidden">
-  <div class="daystrip" id="daystrip"></div>
-  <div class="grid two">
-   <section class="panel sticky">
-    <div class="ph"><h2 id="dtitle"></h2><div class="muted" id="dsum"></div></div>
-    <div id="map"></div>
-    <div class="mapnote">เส้นประคือลำดับการไป ไม่ใช่เส้นทางจริง · พิกัดเป็นค่าประมาณ ใช้ปุ่ม "นำทาง" เพื่อเปิด Google Maps</div>
-   </section>
-   <section class="panel"><div class="tl" id="tl"></div></section>
-  </div>
- </div>
+<div id="v-day">
+ <div class="mapwrap"><div id="map"></div>
+  <div class="next" id="next"></div></div>
+ <main>
+  <h2 id="dt"></h2><div class="sub" id="ds"></div>
+  <div id="tl"></div>
+ </main>
+</div>
 
- <div id="tab-chg" class="hidden"></div>
- <div id="tab-pay" class="hidden"></div>
- <div class="footer">ข้อมูลทั้งหมดดึงจากไฟล์ JP - Osaka.xlsx · ราคาเป็นค่าประมาณ ควรเช็กกับ Google Maps / เว็บไซต์ทางการก่อนเดินทาง<br>Map © OpenStreetMap contributors · Tiles © Esri</div>
-</main>
+<div id="v-ov" class="hidden">
+ <div class="mapwrap"><div id="ovmap"></div><div class="hint">แตะวันที่ด้านบนเพื่อเปิด/ปิด</div></div>
+ <main><div id="ovlist"></div></main>
+</div>
+<div class="footer">แผนอ้างอิง JP - Osaka_v3.xlsx · รูปจาก Wikipedia · แผนที่ © OpenStreetMap contributors, Tiles © Esri<br>เส้นประคือลำดับการไป ไม่ใช่เส้นทางจริง · พิกัดเป็นค่าประมาณ</div>
+
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
-const DATA={"days": [{"day": 5, "date": "2026-12-05", "dow": "เสาร์", "label": "5 ธ.ค. (เสาร์)", "title": "มาถึงโอซาก้า · Kuromon · Dotonbori", "city": "Osaka", "rows": [{"r": 2, "city": "Osaka", "time": "09:15", "place": "เดินทางถึง Kansai International Airport (KIX)", "how": "ผ่าน ตม. รับกระเป๋า และเดินไปสถานี Nankai Kansai-Airport", "pay": "ไม่มีค่าเดินทาง", "note": "เผื่อเวลาสำหรับ ตม. และรับกระเป๋า", "chg": "ไม่เปลี่ยนแปลง", "start": 555, "end": 630, "lat": 34.4347, "lng": 135.244, "en": "Kansai International Airport (KIX)", "changed": false, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 3, "city": "Osaka", "time": "ประมาณ 10:30–11:30", "place": "เดินทางไปโรงแรม TOHO HOTEL EBISU", "how": "นั่ง Nankai Rapi:t จาก Kansai Airport ลง Shin-Imamiya Station แล้วเดินต่อไปโรงแรม", "pay": "Nankai Rapi:t Digital Ticket (แยกจาก IC Card) ประมาณ ¥1,520", "note": "แนะนำจองที่นั่งล่วงหน้า สะดวกเมื่อมีกระเป๋า / ทางเลือกประหยัด: Nankai Airport Express ¥970 จอด Shin-Imamiya เช่นกัน ช้ากว่าราว 10 นาที", "chg": "เพิ่มราคาโดยประมาณ และทางเลือกที่ถูกกว่า", "start": 630, "end": 690, "lat": 34.65665, "lng": 135.50565, "en": "Hotel Arashi Nippombashi 2 No.008", "changed": true, "toho": true, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 4, "city": "Osaka", "time": "11:30", "place": "ฝากกระเป๋าที่โรงแรม", "how": "ฝากกระเป๋าที่ TOHO HOTEL EBISU", "pay": "ไม่มีค่าเดินทาง", "note": "ยังไม่จำเป็นต้องรอเวลา Check-in", "chg": "ไม่เปลี่ยนแปลง", "start": 690, "end": 720, "lat": 34.65665, "lng": 135.50565, "en": "Hotel Arashi Nippombashi 2 No.008", "changed": false, "toho": true, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 5, "city": "Osaka", "time": "12:00–14:00", "place": "Kuromon Market", "how": "จากโรงแรมเดินไป Ebisucho Station นั่ง Osaka Metro สาย Sakaisuji ลง Nippombashi Station แล้วเดินเข้าตลาด", "pay": "IC Card", "note": "เดินชิมอาหารทะเล ผลไม้ และอาหารท้องถิ่น", "chg": "ไม่เปลี่ยนแปลง", "start": 720, "end": 840, "lat": 34.6658, "lng": 135.5065, "en": "Kuromon Market", "changed": false, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 6, "city": "Osaka", "time": "14:00–14:45", "place": "Namba Yasaka Shrine", "how": "เดินจาก Kuromon Market ไปศาลเจ้า ประมาณ 15 นาที (ราว 1 กม.) หากเหนื่อยค่อยเรียกแท็กซี่ระยะสั้น", "pay": "เดิน: ไม่มีค่าเดินทาง / แท็กซี่: เงินสดหรือบัตรที่รองรับ", "note": "ระยะใกล้ เดินได้สบาย", "chg": "เปลี่ยนจากแท็กซี่เป็นเดินเป็นหลัก แท็กซี่เป็นทางสำรอง", "start": 840, "end": 885, "lat": 34.6625, "lng": 135.4959, "en": "Namba Yasaka Shrine", "changed": true, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 7, "city": "Osaka", "time": "15:00–17:30", "place": "Shinsaibashi", "how": "เดินจากศาลเจ้าไป Namba แล้วเดินขึ้นถนน Shinsaibashi-suji (ทางเดินมีหลังคา) ประมาณ 15–20 นาที หรือนั่ง Midosuji Line จาก Namba ไป Shinsaibashi 1 สถานี", "pay": "เดิน: ไม่มีค่าเดินทาง / รถไฟ: IC Card", "note": "เลือกตามความเหนื่อยและสภาพอากาศ", "chg": "ตัดแท็กซี่ออก ใช้เดินหรือรถไฟ 1 สถานีแทน", "start": 900, "end": 1050, "lat": 34.6741, "lng": 135.5016, "en": "Shinsaibashi-suji", "changed": true, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 8, "city": "Osaka", "time": "17:30–21:00", "place": "Dotonbori", "how": "เดินจาก Shinsaibashi ไป Dotonbori", "pay": "ไม่มีค่าเดินทาง", "note": "ชมป้ายกูลิโกะ ถ่ายรูป เดินเล่น และรับประทานอาหารเย็น / ถนน Midosuji เปิดไฟประดับทุกคืน (ถึงประมาณ 01:00) เดินชมได้ระหว่างทาง", "chg": "เพิ่มหมายเหตุไฟประดับ Midosuji", "start": 1050, "end": 1260, "lat": 34.6687, "lng": 135.5013, "en": "Dotonbori / Glico Sign", "changed": true, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}], "depart": null}, {"day": 6, "date": "2026-12-06", "dow": "อาทิตย์", "label": "6 ธ.ค. (อาทิตย์)", "title": "Nara + Uji", "city": "Nara · Uji", "rows": [{"r": 9, "city": "Nara", "time": "08:00–09:00", "place": "Nara Park", "how": "ออกจากโรงแรมประมาณ 07:00 นั่ง Osaka Metro สาย Sakaisuji จาก Ebisucho ไป Nippombashi แล้วต่อ Kintetsu Railway จาก Kintetsu-Nippombashi ไป Kintetsu-Nara Station จากนั้นเดินเข้าสวน", "pay": "IC Card", "note": "แนะนำ Kintetsu เพราะสถานีอยู่ใกล้ Nara Park มากกว่า JR Nara / ขึ้นที่ Kintetsu-Nippombashi ใกล้โรงแรมกว่า Osaka-Namba", "chg": "ระบุเวลาออกจากโรงแรม และเปลี่ยนสถานีขึ้นเป็น Kintetsu-Nippombashi", "start": 480, "end": 540, "lat": 34.6851, "lng": 135.843, "en": "Nara Park", "changed": true, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 10, "city": "Nara", "time": "09:00–10:30", "place": "Todai-ji Temple", "how": "เดินจาก Nara Park ไป Todaiji Temple", "pay": "ไม่มีค่าเดินทาง", "note": "ค่าเข้าชมวัดแยกต่างหาก", "chg": "ไม่เปลี่ยนแปลง", "start": 540, "end": 630, "lat": 34.689, "lng": 135.8398, "en": "Todai-ji Temple", "changed": false, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 11, "city": "Nara", "time": "10:30–12:00", "place": "Kasuga Taisha", "how": "เดินจาก Todaiji ไป Kasuga Taisha หรือใช้รถบัสท้องถิ่นหากต้องการลดระยะเดิน", "pay": "เดิน: ไม่มีค่าเดินทาง / รถบัส: IC Card หากรถรองรับ", "note": "ตรวจสอบค่าเข้าชมส่วนที่ต้องการเข้าชม", "chg": "ไม่เปลี่ยนแปลง", "start": 630, "end": 720, "lat": 34.6813, "lng": 135.8485, "en": "Kasuga Taisha", "changed": false, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 12, "city": "Nara", "time": "12:00–14:00", "place": "รับประทานอาหารกลางวันและเดินทางไป Uji", "how": "ทานกลางวันแถวนารา แล้วเดินหรือนั่งรถบัสไป JR Nara Station นั่ง JR Nara Line ไป JR Uji Station โดยตรง (ประมาณ 30 นาที ไม่ต้องเปลี่ยนรถ)", "pay": "IC Card", "note": "รถสาย JR Nara Line จอด Uji ทุกขบวน ทั้งขบวนธรรมดาและ Rapid", "chg": "ไม่ย้อนไป Kyoto Station แล้ว นั่ง JR สายตรง Nara → Uji ประหยัดเวลาราว 30–40 นาทีและค่ารถ", "start": 720, "end": 840, "lat": 34.6805, "lng": 135.82, "en": "JR Nara Station", "changed": true, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 13, "city": "Uji", "time": "14:30–15:30", "place": "Byodo-in Temple", "how": "เดินจาก JR Uji Station ไป Byodo-in Temple", "pay": "ไม่มีค่าเดินทาง", "note": "ค่าเข้าชมวัดแยกต่างหาก", "chg": "ไม่เปลี่ยนแปลง", "start": 870, "end": 930, "lat": 34.8893, "lng": 135.8077, "en": "Byodo-in Temple", "changed": false, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 14, "city": "Uji", "time": "15:30–17:00", "place": "Uji Omotesando", "how": "เดินเที่ยวถนนหน้าวัดและร้านค้าต่าง ๆ", "pay": "ไม่มีค่าเดินทาง", "note": "ลองมัทฉะ ขนมชาเขียว และของฝาก", "chg": "ไม่เปลี่ยนแปลง", "start": 930, "end": 1020, "lat": 34.889, "lng": 135.8065, "en": "Uji Omotesando", "changed": false, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 15, "city": "Osaka", "time": "17:00 เป็นต้นไป", "place": "เดินทางกลับ Osaka", "how": "เดินข้ามสะพาน Uji ไป Keihan Uji Station นั่ง Keihan Uji Line ไป Chushojima เปลี่ยนเป็น Keihan Main Line ไป Kitahama แล้วต่อ Osaka Metro สาย Sakaisuji ไป Ebisucho เดินกลับโรงแรม", "pay": "IC Card", "note": "ใช้ IC Card ใบเดิมได้ตลอดเส้นทาง", "chg": "เปลี่ยนจาก JR ผ่าน Kyoto / Osaka Station เป็น Keihan + Sakaisuji Line ถึงสถานีใกล้โรงแรม ต่อรถน้อยลงและถูกกว่า", "start": 1020, "end": 1110, "lat": 34.895, "lng": 135.8072, "en": "Keihan Uji Station", "changed": true, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}], "depart": "07:00"}, {"day": 7, "date": "2026-12-07", "dow": "จันทร์", "label": "7 ธ.ค. (จันทร์)", "title": "Kyoto · Fushimi Inari · Gion", "city": "Kyoto", "rows": [{"r": 16, "city": "Kyoto", "time": "08:00–09:45", "place": "Fushimi Inari Taisha", "how": "ออกจากโรงแรมประมาณ 06:50 จาก Ebisucho Station นั่ง Sakaisuji Line ไป Kitahama Station แล้วเปลี่ยนเป็น Keihan Railway ไป Fushimi-Inari Station", "pay": "IC Card", "note": "เดินจากสถานีเข้าสู่ศาลเจ้า / วันนี้ค่ารถรวมประมาณ ¥1,500 ใช้ IC คุ้มกว่า Keihan Kyoto-Osaka Sightseeing Pass (¥2,160)", "chg": "เพิ่มเวลาออกจากโรงแรม และผลเทียบพาส", "start": 480, "end": 585, "lat": 34.9671, "lng": 135.7727, "en": "Fushimi Inari Taisha", "changed": true, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 17, "city": "Kyoto", "time": "09:45–10:15", "place": "เดินทางไป Kiyomizu-dera", "how": "นั่ง Keihan Railway จาก Fushimi-Inari ไป Kiyomizu-Gojo Station แล้วแนะนำต่อแท็กซี่ขึ้นไปบริเวณวัด", "pay": "รถไฟ: IC Card / แท็กซี่: เงินสดหรือบัตรที่รองรับ", "note": "ลดการเดินขึ้นเนิน", "chg": "ไม่เปลี่ยนแปลง", "start": 585, "end": 615, "lat": 34.995, "lng": 135.7705, "en": "Kiyomizu-Gojo Station", "changed": false, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 18, "city": "Kyoto", "time": "10:15–12:15", "place": "Kiyomizu-dera", "how": "เข้าชมวัด Kiyomizu-dera", "pay": "ไม่มีค่าเดินทาง", "note": "ค่าเข้าชมวัดแยกต่างหาก", "chg": "ไม่เปลี่ยนแปลง", "start": 615, "end": 735, "lat": 34.9949, "lng": 135.785, "en": "Kiyomizu-dera", "changed": false, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 19, "city": "Kyoto", "time": "12:15–13:00", "place": "รับประทานอาหารกลางวัน", "how": "เลือกร้านอาหารบริเวณทางเดินใกล้ Kiyomizu-dera", "pay": "ไม่มีค่าเดินทาง", "note": "เลือกตามความสะดวกและเวลาที่มี", "chg": "ไม่เปลี่ยนแปลง", "start": 735, "end": 780, "lat": 34.9949, "lng": 135.785, "en": "Kiyomizu-dera", "changed": false, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 20, "city": "Kyoto", "time": "13:00–14:00", "place": "Sannenzaka", "how": "เดินเที่ยวถนน Sannenzaka", "pay": "ไม่มีค่าเดินทาง", "note": "ถนนเก่า ร้านค้า และจุดถ่ายภาพ", "chg": "ไม่เปลี่ยนแปลง", "start": 780, "end": 840, "lat": 34.9983, "lng": 135.78, "en": "Sannenzaka", "changed": false, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 21, "city": "Kyoto", "time": "14:00–15:00", "place": "Ninenzaka", "how": "เดินต่อจาก Sannenzaka ไป Ninenzaka", "pay": "ไม่มีค่าเดินทาง", "note": "เดินชมร้านค้าและบรรยากาศย่านเมืองเก่า", "chg": "ไม่เปลี่ยนแปลง", "start": 840, "end": 900, "lat": 34.9974, "lng": 135.7814, "en": "Ninenzaka", "changed": false, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 22, "city": "Kyoto", "time": "15:00–15:45", "place": "Yasaka Shrine", "how": "เดินจาก Ninenzaka ไป Yasaka Shrine", "pay": "ไม่มีค่าเดินทาง", "note": "ชมศาลเจ้าและถ่ายภาพ", "chg": "ไม่เปลี่ยนแปลง", "start": 900, "end": 945, "lat": 35.0036, "lng": 135.7785, "en": "Yasaka Shrine", "changed": false, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 23, "city": "Kyoto", "time": "15:45–18:00", "place": "Gion / Hanamikoji / Kawaramachi", "how": "เดินเที่ยวต่อจาก Yasaka Shrine ไปย่าน Gion และ Hanamikoji จากนั้นไป Kawaramachi", "pay": "ไม่มีค่าเดินทาง", "note": "ชมบรรยากาศเมือง Kyoto ช่วงเย็น", "chg": "ไม่เปลี่ยนแปลง", "start": 945, "end": 1080, "lat": 35.0035, "lng": 135.775, "en": "Gion / Hanamikoji", "changed": false, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 24, "city": "Osaka", "time": "18:00 เป็นต้นไป", "place": "รับประทานอาหารเย็นและเดินทางกลับ Osaka", "how": "จาก Gion-Shijo Station นั่ง Keihan Railway ไป Kitahama Station แล้วเปลี่ยนเป็น Osaka Metro สาย Sakaisuji ไป Ebisucho Station", "pay": "IC Card", "note": "ใช้ IC Card ใบเดิมได้", "chg": "ไม่เปลี่ยนแปลง", "start": 1080, "end": 1170, "lat": 35.003, "lng": 135.7735, "en": "Gion-Shijo Station", "changed": false, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}], "depart": "06:50"}, {"day": 8, "date": "2026-12-08", "dow": "อังคาร", "label": "8 ธ.ค. (อังคาร)", "title": "Minoh · Osaka Castle · Umeda", "city": "Minoh · Osaka", "rows": [{"r": 25, "city": "Minoh", "time": "09:30–11:30", "place": "Katsuo-ji Temple", "how": "ออกจากโรงแรมประมาณ 08:15 จาก Daikokucho Station นั่ง Midosuji Line ซึ่งต่อเนื่องไปยัง Kita-Osaka Kyuko ลง Minoh-Kayano Station แล้วต่อ Hankyu Bus ไป Katsuo-ji", "pay": "รถไฟ: IC Card / รถบัส: IC Card หากรองรับ หรือวิธีชำระตามประกาศของผู้ให้บริการ", "note": "รถบัสไป Katsuo-ji วิ่งไม่ถี่ ควรเช็กรอบรถไว้ก่อน ถ้าพลาดรอบใช้แท็กซี่จาก Minoh-Kayano เป็นทางสำรอง", "chg": "เพิ่มเวลาออกจากโรงแรม และแผนสำรองกรณีพลาดรถบัส", "start": 570, "end": 690, "lat": 34.8643, "lng": 135.4933, "en": "Katsuo-ji Temple", "changed": true, "toho": false, "must": true, "opt": "", "tip": "ต้องไป · รถบัสไม่ถี่ เช็กรอบไว้ก่อน ถ้าพลาดใช้แท็กซี่จาก Minoh-Kayano", "newrow": false}, {"r": 26, "city": "Osaka", "time": "11:30–13:30", "place": "เดินทางกลับและรับประทานอาหารกลางวัน", "how": "นั่ง Hankyu Bus กลับ Minoh-Kayano Station จากนั้นนั่งรถไฟกลับ Umeda", "pay": "รถบัส: วิธีชำระตามประกาศของผู้ให้บริการ / รถไฟ: IC Card", "note": "เผื่อเวลารอรถบัสและเดินทาง", "chg": "ไม่เปลี่ยนแปลง", "start": 690, "end": 810, "lat": 34.8184, "lng": 135.4957, "en": "Minoh-Kayano Station", "changed": false, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 27, "city": "Osaka", "time": "13:30–14:45", "place": "Osaka Castle Park", "how": "จาก Higashi-Umeda Station นั่ง Osaka Metro สาย Tanimachi ไป Tanimachi 4-chome (สายเดียว ไม่ต้องเปลี่ยนรถ) แล้วเดินเข้าสวนประมาณ 15 นาที", "pay": "IC Card", "note": "เน้นถ่ายภาพปราสาทจากด้านนอก ไม่เข้าชมพิพิธภัณฑ์", "chg": "ปรับเป็นตัวเลือก: ตัดก่อนถ้าบัสจาก Katsuo-ji ช้า", "start": 810, "end": 885, "lat": 34.6873, "lng": 135.5259, "en": "Osaka Castle Park", "changed": true, "toho": false, "must": false, "opt": "ตัวเลือก 1", "tip": "ไปตอนกลางวัน (ไฟประดับยามค่ำปราสาท 17:00–21:30 ไม่ตรงเวลานี้) · เด่น: Ote-mon, กำแพงหิน/คูน้ำ, Nishinomaru Garden", "newrow": false}, {"r": 28, "city": "Osaka", "time": "14:45–16:00", "place": "เดินทางไป Umeda / พักผ่อน", "how": "นั่ง Tanimachi Line จาก Tanimachi 4-chome กลับ Higashi-Umeda แล้วเดินเล่นหรือพักแถว Grand Front Osaka / LUCUA", "pay": "IC Card", "note": "เผื่อเวลาเดินทางและพักก่อนขึ้นชมวิว", "chg": "เปลี่ยนจากแท็กซี่เป็น Metro สายเดิม", "start": 885, "end": 960, "lat": 34.7054, "lng": 135.4903, "en": "Grand Front Osaka", "changed": true, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 29, "city": "Osaka", "time": "16:00–18:00", "place": "Umeda Sky Building", "how": "เดินทางไป Umeda Sky Building", "pay": "ไม่มีค่าเดินทาง", "note": "ค่าเข้าชมแยกต่างหาก (ประมาณ ¥2,000) ชมพระอาทิตย์ตกประมาณ 16:50 น.", "chg": "ปรับเป็นตัวเลือก + เพิ่มช่วงตลาดคริสต์มาส", "start": 960, "end": 1080, "lat": 34.7053, "lng": 135.489, "en": "Umeda Sky Building", "changed": true, "toho": false, "must": false, "opt": "ตัวเลือก 2", "tip": "ขึ้นให้ทันก่อน ~16:30 เพื่อเห็นพระอาทิตย์ตก ~16:50 · ลานชั้น 1 มี Wonder Christmas Marche (13 พ.ย.–25 ธ.ค.) ตอนไฟติด", "newrow": false}, {"r": 30, "city": "Osaka", "time": "18:00–20:30", "place": "Umeda / Osaka Station", "how": "เดินเล่น ช้อปปิ้ง และรับประทานอาหารเย็นบริเวณ Umeda และ Osaka Station", "pay": "ไม่มีค่าเดินทางระหว่างเดิน / รถไฟกลับโรงแรมใช้ IC Card", "note": "เดินทางกลับด้วย Osaka Metro สาย Midosuji ไป Daikokucho", "chg": "ไม่เปลี่ยนแปลง", "start": 1080, "end": 1230, "lat": 34.7025, "lng": 135.4959, "en": "Osaka Station / Umeda", "changed": false, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 0, "city": "Osaka", "time": "20:30–21:30", "place": "Midosuji Illumination (ฝั่ง Umeda–Yodoyabashi)", "how": "เดินจาก Umeda/Osaka Station ไปทางใต้ตามถนน Midosuji หรือนั่ง Midosuji Line ไป Yodoyabashi แล้วเดินชมไฟ", "pay": "ไม่มีค่าเดินทาง / IC Card", "note": "ไฟเปิดประมาณ 17:00–01:00 (3 พ.ย.–31 ธ.ค.) · กลับโรงแรมด้วย Midosuji Line", "chg": "เพิ่มใหม่ (ตัวเลือก 3)", "start": 1230, "end": 1290, "lat": 34.6937, "lng": 135.5022, "en": "Midosuji (Yodoyabashi)", "changed": true, "toho": false, "must": false, "opt": "ตัวเลือก 3", "tip": "ไปหลังมืดเพื่อเห็นไฟเต็มที่", "newrow": true}], "depart": "08:15"}, {"day": 9, "date": "2026-12-09", "dow": "พุธ", "label": "9 ธ.ค. (พุธ)", "title": "Universal Studios Japan", "city": "Osaka", "rows": [{"r": 31, "city": "Osaka", "time": "ตลอดวัน", "place": "Universal Studios Japan (USJ)", "how": "จากโรงแรมเดินไป Shin-Imamiya Station นั่ง JR Osaka Loop Line ไป Nishikujo Station แล้วเปลี่ยนเป็น JR Yumesaki Line ไป Universal City Station", "pay": "IC Card", "note": "แนะนำออกจากโรงแรมแต่เช้าเพื่อไปถึงก่อนสวนสนุกเปิด", "chg": "ไม่เปลี่ยนแปลง", "start": 450, "end": 510, "lat": 34.6674, "lng": 135.439, "en": "Universal City Station", "changed": false, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 32, "city": "Osaka", "time": "ตลอดวัน", "place": "เที่ยว Universal Studios Japan", "how": "ใช้เวลาทั้งวันภายในสวนสนุก", "pay": "บัตรเข้าสวนสนุก USJ / Express Pass (ถ้าซื้อ)", "note": "เลือกรายละเอียดเครื่องเล่นและ Express Pass แยกภายหลัง", "chg": "ไม่เปลี่ยนแปลง", "start": 510, "end": 1260, "lat": 34.6654, "lng": 135.4323, "en": "Universal Studios Japan", "changed": false, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 33, "city": "Osaka", "time": "หลังสวนสนุกปิด", "place": "เดินทางกลับโรงแรม", "how": "จาก Universal City Station นั่ง JR Yumesaki Line ไป Nishikujo แล้วต่อ JR Osaka Loop Line กลับ Shin-Imamiya Station", "pay": "IC Card", "note": "ใช้ IC Card ใบเดิมได้", "chg": "ไม่เปลี่ยนแปลง", "start": 1260, "end": 1330, "lat": 34.6674, "lng": 135.439, "en": "Universal City Station", "changed": false, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}], "depart": null}, {"day": 10, "date": "2026-12-10", "dow": "พฤหัสบดี", "label": "10 ธ.ค. (พฤหัสบดี)", "title": "Kobe · Nunobiki · Harborland", "city": "Kobe", "rows": [{"r": 34, "city": "Kobe", "time": "09:30–12:00", "place": "Nunobiki Ropeway + Kobe Herb Gardens", "how": "ออกจากโรงแรมประมาณ 08:30 นั่ง Sakaisuji Line จาก Ebisucho ไป Nippombashi ต่อ Hanshin Namba Line (Rapid Express) จาก Kintetsu-Nippombashi ไป Kobe-Sannomiya โดยตรง จากนั้นนั่ง Kobe Municipal Subway 1 สถานีไป Shin-Kobe แล้วเดินไปสถานีกระเช้า", "pay": "รถไฟ: IC Card", "note": "ค่ากระเช้าและสวนสมุนไพรแยกต่างหาก / เช็กเวลาเปิดกระเช้าช่วงฤดูหนาวก่อนไป", "chg": "เปลี่ยนจาก JR (ต้องเปลี่ยนรถที่ Osaka Station) เป็น Hanshin สายตรง และใช้ Metro 1 สถานีแทนแท็กซี่", "start": 570, "end": 720, "lat": 34.7065, "lng": 135.1942, "en": "Nunobiki Ropeway", "changed": true, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 35, "city": "Kobe", "time": "12:00–13:30", "place": "Kobe Beef", "how": "นั่งกระเช้าลงมา Shin-Kobe แล้วนั่ง Kobe Municipal Subway 1 สถานีกลับ Sannomiya", "pay": "IC Card", "note": "รับประทานเนื้อโกเบเป็นมื้อกลางวัน / แนะนำจองร้านล่วงหน้า", "chg": "ใช้ Metro 1 สถานีแทนแท็กซี่ และแนะนำจองร้าน", "start": 720, "end": 810, "lat": 34.6943, "lng": 135.1955, "en": "Sannomiya", "changed": true, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 36, "city": "Kobe", "time": "13:30–16:00", "place": "เดินเล่น / ช้อปปิ้งในเมือง Kobe", "how": "เดินเที่ยวบริเวณ Sannomiya และย่านใจกลางเมือง", "pay": "ไม่มีค่าเดินทาง", "note": "พักผ่อนและเลือกซื้อของตามความสนใจ", "chg": "ไม่เปลี่ยนแปลง", "start": 810, "end": 960, "lat": 34.6943, "lng": 135.1955, "en": "Sannomiya", "changed": false, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 37, "city": "Kobe", "time": "16:00–18:00", "place": "Meriken Park / Kobe Port Tower", "how": "เดินจาก Sannomiya ผ่าน Motomachi และ Nankinmachi (ไชน่าทาวน์) ไป Meriken Park ประมาณ 20 นาที หรือใช้แท็กซี่หากเหนื่อย", "pay": "เดิน: ไม่มีค่าเดินทาง / แท็กซี่: เงินสดหรือบัตรที่รองรับ", "note": "ชม Kobe Port Tower และบริเวณท่าเรือ / แวะชิมของว่างที่ไชน่าทาวน์ระหว่างทาง", "chg": "เพิ่มทางเลือกเดินผ่านไชน่าทาวน์ แท็กซี่เป็นทางสำรอง", "start": 960, "end": 1080, "lat": 34.6827, "lng": 135.1877, "en": "Meriken Park", "changed": true, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 38, "city": "Kobe", "time": "18:00–20:00", "place": "Harborland / Mosaic", "how": "เดินจาก Meriken Park ไป Harborland และ Mosaic", "pay": "ไม่มีค่าเดินทาง", "note": "ชมวิวท่าเรือช่วงค่ำและรับประทานอาหารเย็น", "chg": "ไม่เปลี่ยนแปลง", "start": 1080, "end": 1200, "lat": 34.6796, "lng": 135.1804, "en": "Harborland / Mosaic", "changed": false, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 39, "city": "Osaka", "time": "20:00–21:30", "place": "เดินทางกลับ Osaka", "how": "จาก Kobe Station หรือบริเวณใกล้เคียงเดินทางไป Osaka Station ด้วย JR จากนั้นต่อ JR Osaka Loop Line ไป Shin-Imamiya Station", "pay": "IC Card", "note": "กลับโรงแรม", "chg": "ไม่เปลี่ยนแปลง", "start": 1200, "end": 1290, "lat": 34.6795, "lng": 135.1789, "en": "Kobe Station", "changed": false, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}], "depart": "08:30"}, {"day": 11, "date": "2026-12-11", "dow": "ศุกร์", "label": "11 ธ.ค. (ศุกร์)", "title": "Rinku · Abeno · Shinsekai", "city": "Rinku · Osaka", "rows": [{"r": 40, "city": "Rinku", "time": "10:00–14:30", "place": "Rinku Premium Outlets", "how": "จาก Shin-Imamiya Station นั่ง Nankai Airport Express ไป Rinku-Town Station แล้วเดินไป Outlet", "pay": "IC Card", "note": "เดินช้อปปิ้งและรับประทานอาหารกลางวัน", "chg": "ไม่เปลี่ยนแปลง", "start": 600, "end": 870, "lat": 34.41, "lng": 135.2977, "en": "Rinku Premium Outlets", "changed": false, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 41, "city": "Osaka", "time": "14:30–16:00", "place": "เดินทางไป Tennoji", "how": "จาก Rinku-Town Station นั่ง Nankai Railway กลับ Shin-Imamiya แวะวางถุงช้อปปิ้งที่โรงแรม (เดินใกล้) แล้วนั่ง JR Osaka Loop Line จาก Shin-Imamiya ไป Tennoji 1 สถานี", "pay": "IC Card", "note": "เผื่อเวลาเดินทางและพักผ่อน", "chg": "เพิ่มจุดแวะวางของที่โรงแรมระหว่างทาง (โรงแรมอยู่ใกล้ Shin-Imamiya)", "start": 870, "end": 960, "lat": 34.6493, "lng": 135.5065, "en": "Shin-Imamiya Station", "changed": true, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 0, "city": "Osaka", "time": "16:00–17:30", "place": "Tenshiba / Tennoji Park (ตลาดคริสต์มาส)", "how": "ลงที่ Tennoji Station เดินเข้า Tennoji Park ฝั่ง Tenshiba", "pay": "IC Card", "note": "ตลาดคริสต์มาส 20 พ.ย.–25 ธ.ค. เข้าชมฟรี · เวลาเปิดปีนี้ยังไม่ยืนยัน (ปีก่อน 11:00–21:00)", "chg": "เพิ่มใหม่ (สถานที่ที่อยากไป)", "start": 960, "end": 1050, "lat": 34.649, "lng": 135.5125, "en": "Tennoji Park Tenshiba", "changed": true, "toho": false, "must": true, "opt": "", "tip": "ไปให้ทันตอนฟ้าเริ่มมืดเพื่อเห็นไฟตลาด", "newrow": true}, {"r": 42, "city": "Osaka", "time": "16:00–17:30 (แทน Tenshiba)", "place": "Abeno Harukas 300", "how": "เดินทางไป Abeno Harukas และขึ้นชมวิวจากจุดชมวิว Harukas 300", "pay": "ไม่มีค่าเดินทางระหว่างเดิน / ค่าเข้าชมแยกต่างหาก", "note": "ชมวิวเมือง Osaka จากมุมสูง", "chg": "ปรับเป็นตัวเลือก: เลือกอย่างใดอย่างหนึ่งกับ Tenshiba ในช่วง 16:00–17:30", "start": 960, "end": 1050, "lat": 34.6462, "lng": 135.5137, "en": "Abeno Harukas 300", "changed": true, "toho": false, "must": false, "opt": "ตัวเลือก (แทน Tenshiba)", "tip": "ถ้าอยากเห็นพระอาทิตย์ตก ~16:50 จาก Harukas 300 ให้เลือกตัวนี้ แล้ว Tenshiba ไปตอนไฟตลาดติดช่วงหลัง 17:30 ได้ถ้ายังไหว", "newrow": false}, {"r": 43, "city": "Osaka", "time": "17:30–18:30 (ตัวเลือก)", "place": "Shinsekai / Tsutenkaku", "how": "จาก Tennoji เดินไป Shinsekai หรือใช้แท็กซี่หากต้องการลดการเดิน", "pay": "เดิน: ไม่มีค่าเดินทาง / แท็กซี่: เงินสดหรือบัตรที่รองรับ", "note": "ชม Tsutenkaku และรับประทานอาหารเย็น", "chg": "ปรับเป็นตัวเลือก: ตัดได้ถ้าอยากเก็บ Hozenji/Dotonbori/Midosuji", "start": 1050, "end": 1110, "lat": 34.6525, "lng": 135.5063, "en": "Shinsekai / Tsutenkaku", "changed": true, "toho": false, "must": false, "opt": "ตัวเลือก", "tip": "อยู่ใกล้ Tennoji ทางเดินสั้น · kushikatsu เป็นมื้อเย็นได้", "newrow": false}, {"r": 0, "city": "Osaka", "time": "18:30–19:15", "place": "Hozenji Yokocho", "how": "นั่ง Midosuji Line จาก Tennoji ไป Namba (สายเดียว) แล้วเดินประมาณ 5 นาที", "pay": "IC Card", "note": "ซอยหินปูโบราณ ใกล้ Dotonbori สวยตอนโคมไฟเริ่มติด", "chg": "เพิ่มใหม่ (สถานที่ที่อยากไป)", "start": 1110, "end": 1155, "lat": 34.667, "lng": 135.5017, "en": "Hozenji Yokocho", "changed": true, "toho": false, "must": true, "opt": "", "tip": "เย็นถึงหัวค่ำ คนยังไม่แน่น", "newrow": true}, {"r": 0, "city": "Osaka", "time": "19:15–20:30", "place": "Dotonbori / Glico Sign", "how": "เดินจาก Hozenji Yokocho ไป Dotonbori", "pay": "ไม่มีค่าเดินทาง", "note": "ป้ายกูลิโกะ ริมคลอง ข้าวเย็น (ถ้าอยากล่องเรือ Tombori River Cruise ก็ช่วงนี้)", "chg": "เพิ่มใหม่ (สถานที่ที่อยากไป)", "start": 1155, "end": 1230, "lat": 34.6687, "lng": 135.5013, "en": "Dotonbori / Glico Sign", "changed": true, "toho": false, "must": true, "opt": "", "tip": "", "newrow": true}, {"r": 0, "city": "Osaka", "time": "20:30–21:00", "place": "Shinsaibashi-suji", "how": "เดินขึ้นเหนือจาก Dotonbori ตามถนน Shinsaibashi-suji (มีหลังคา)", "pay": "ไม่มีค่าเดินทาง", "note": "ร้านส่วนใหญ่ปิดช่วงนี้ เหมาะเดินเล่นมากกว่าช้อป (ถ้าอยากช้อปจริง ๆ ควรไปตอนกลางวัน)", "chg": "เพิ่มใหม่ (สถานที่ที่อยากไป)", "start": 1230, "end": 1260, "lat": 34.6741, "lng": 135.5016, "en": "Shinsaibashi-suji", "changed": true, "toho": false, "must": true, "opt": "", "tip": "", "newrow": true}, {"r": 0, "city": "Osaka", "time": "21:00–21:45", "place": "Midosuji Illumination (Shinsaibashi–Namba)", "how": "เดินต่อไปตามถนน Midosuji ช่วง Shinsaibashi–Namba", "pay": "ไม่มีค่าเดินทาง", "note": "ไฟเปิดประมาณ 17:00–01:00 (3 พ.ย.–31 ธ.ค.)", "chg": "เพิ่มใหม่ (สถานที่ที่อยากไป)", "start": 1260, "end": 1305, "lat": 34.6713, "lng": 135.5012, "en": "Midosuji (Shinsaibashi)", "changed": true, "toho": false, "must": true, "opt": "", "tip": "", "newrow": true}, {"r": 0, "city": "Osaka", "time": "21:45 เป็นต้นไป", "place": "เดินทางกลับโรงแรม", "how": "นั่ง Midosuji Line / เดินกลับโรงแรม (ตรวจเส้นทางตามโรงแรมจริงใน Google Maps)", "pay": "IC Card", "note": "ตาม Excel: 11 ธ.ค. เป็นคืนแรกของไฟประดับ Hikari no Renaissance ที่ Nakanoshima (ตัวเลือก)", "chg": "เพิ่มใหม่ (กลับโรงแรมหลังช่วงค่ำ)", "start": 1305, "end": 1380, "lat": 34.65665, "lng": 135.50565, "en": "Hotel Arashi Nippombashi 2 No.008", "changed": true, "toho": false, "must": false, "opt": "", "tip": "", "newrow": true}], "depart": null}, {"day": 12, "date": "2026-12-12", "dow": "เสาร์", "label": "12 ธ.ค. (เสาร์)", "title": "ช้อปปิ้งสุดท้าย · บินกลับ", "city": "Osaka · KIX", "rows": [{"r": 45, "city": "Osaka", "time": "ช่วงเช้า", "place": "รับประทานอาหารเช้าและเก็บสัมภาระ", "how": "จัดกระเป๋าและตรวจสอบสัมภาระก่อน Check-out", "pay": "ไม่มีค่าเดินทาง", "note": "ตรวจสอบเอกสารและของสำคัญ", "chg": "ไม่เปลี่ยนแปลง", "start": 450, "end": 570, "lat": 34.65665, "lng": 135.50565, "en": "Hotel Arashi Nippombashi 2 No.008", "changed": false, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 46, "city": "Osaka", "time": "09:30–11:30", "place": "Namba / Shinsaibashi", "how": "จากโรงแรมนั่ง Osaka Metro สาย Midosuji จาก Daikokucho ไป Namba (1 สถานี) หรือ Shinsaibashi (2 สถานี)", "pay": "IC Card", "note": "ซื้อของฝากและเดินเล่นช่วงสุดท้าย / ร้านส่วนใหญ่เปิด 10:00–11:00", "chg": "ขยายเวลาเป็น 2 ชั่วโมง และตัดแท็กซี่", "start": 570, "end": 690, "lat": 34.6662, "lng": 135.501, "en": "Namba / Shinsaibashi", "changed": true, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 47, "city": "Osaka", "time": "11:30–12:30", "place": "กลับโรงแรมและรับสัมภาระ", "how": "นั่ง Midosuji Line กลับ Daikokucho แล้วเดินกลับโรงแรมเพื่อรับกระเป๋า", "pay": "IC Card", "note": "ควรเผื่อเวลาสำหรับจัดสัมภาระ", "chg": "ปรับเวลาให้ตรงกับรอบ Rapi:t", "start": 690, "end": 750, "lat": 34.65665, "lng": 135.50565, "en": "Hotel Arashi Nippombashi 2 No.008", "changed": true, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 48, "city": "Osaka", "time": "12:45–13:45", "place": "เดินทางไป Kansai International Airport (KIX)", "how": "เดินไป Shin-Imamiya Station แล้วนั่ง Nankai Rapi:t รอบประมาณ 13:00 ไป Kansai Airport (ประมาณ 40 นาที)", "pay": "Nankai Rapi:t Digital Ticket (แยกจาก IC Card)", "note": "จอง Rapi:t รอบที่ถึงสนามบินก่อน 14:00 ล่วงหน้า / ถ้าพลาดรอบ ยังมี Nankai Airport Express ใช้ IC Card ได้", "chg": "ระบุรอบรถให้ถึงสนามบินไม่เกิน 14:00", "start": 765, "end": 825, "lat": 34.6493, "lng": 135.5065, "en": "Shin-Imamiya Station", "changed": true, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 49, "city": "Osaka", "time": "14:00–19:45", "place": "สนามบิน Kansai International Airport", "how": "เช็กอิน โหลดกระเป๋า ผ่านขั้นตอนคืนภาษีและตรวจคนเข้าเมือง จากนั้นรอขึ้นเครื่อง", "pay": "ไม่มีค่าเดินทาง", "note": "เผื่อเวลาในสนามบิน", "chg": "ไม่เปลี่ยนแปลง", "start": 840, "end": 1185, "lat": 34.4347, "lng": 135.244, "en": "Kansai International Airport (KIX)", "changed": false, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}, {"r": 50, "city": "เดินทางกลับ", "time": "19:45", "place": "เที่ยวบินเดินทางกลับ", "how": "ออกเดินทางจาก Kansai International Airport", "pay": "บัตรโดยสารเครื่องบิน", "note": "สิ้นสุดทริปญี่ปุ่น 8 วัน 7 คืน", "chg": "ไม่เปลี่ยนแปลง", "start": 1185, "end": 1275, "lat": 34.4347, "lng": 135.244, "en": "Kansai International Airport (KIX)", "changed": false, "toho": false, "must": false, "opt": "", "tip": "", "newrow": false}], "depart": null}], "cards": [["ICOCA (ใช้ทุกวัน)", "เพิ่มลง Apple Wallet แล้วเติมเงินผ่าน Apple Pay หรือซื้อบัตรจริงที่สนามบิน (เงินสด, มัดจำ ¥500) — ใช้ทุกวัน ไม่ต้องซื้อพาสเหมาจ่าย เพราะค่ารถจริงแต่ละวันถูกกว่าราคาพาส"], ["Nankai Rapi:t e-ticket × 2", "ขาเข้า KIX → Shin-Imamiya (5 ธ.ค.) / ขาออก Shin-Imamiya → KIX (12 ธ.ค. รอบประมาณ 13:00)"], ["หมายเหตุราคา", "ค่ารถและค่าเข้าชมเป็นราคาประมาณ ณ พ.ย. 2026 ควรเช็กใน Google Maps / เว็บไซต์ทางการก่อนเดินทาง"]], "hotel": "Hotel Arashi Nippombashi 2 No.008"};
-const DAYS=DATA.days, COLORS=['#2563eb','#16a34a','#f59e0b','#9333ea','#dc2626','#0891b2','#db2777','#475569'];
+const BUILD='1796567430';
+const DATA={"days": [{"day": 5, "date": "2026-12-05", "dow": "เสาร์", "label": "5 ธ.ค. (เสาร์)", "short": "มาถึง · Kuromon · Dotonbori", "rows": [{"time": "09:15", "place": "เดินทางถึง Kansai International Airport (KIX)", "how": "ผ่าน ตม. รับกระเป๋า และเดินไปสถานี Nankai Kansai-Airport", "pay": "ไม่มีค่าเดินทาง", "note": "เผื่อเวลาสำหรับ ตม. และรับกระเป๋า", "start": 555, "end": 630, "lat": 34.4347, "lng": 135.244, "en": "Kansai International Airport (KIX)"}, {"time": "ประมาณ 10:30–11:30", "place": "เดินทางไปโรงแรม TOHO HOTEL EBISU", "how": "นั่ง Nankai Rapi:t จาก Kansai Airport ลง Shin-Imamiya Station แล้วเดินต่อไปโรงแรม", "pay": "Nankai Rapi:t Digital Ticket (แยกจาก IC Card) ประมาณ ¥1,520", "note": "แนะนำจองที่นั่งล่วงหน้า สะดวกเมื่อมีกระเป๋า / ทางเลือกประหยัด: Nankai Airport Express ¥970 จอด Shin-Imamiya เช่นกัน ช้ากว่าราว 10 นาที", "start": 630, "end": 690, "lat": 34.65665, "lng": 135.50565, "en": "Hotel Arashi Nippombashi 2 No.008"}, {"time": "11:30", "place": "ฝากกระเป๋าที่โรงแรม", "how": "ฝากกระเป๋าที่ TOHO HOTEL EBISU", "pay": "ไม่มีค่าเดินทาง", "note": "ยังไม่จำเป็นต้องรอเวลา Check-in", "start": 690, "end": 720, "lat": 34.65665, "lng": 135.50565, "en": "Hotel Arashi Nippombashi 2 No.008"}, {"time": "12:00–14:00", "place": "Kuromon Market", "how": "จากโรงแรมเดินไป Ebisucho Station นั่ง Osaka Metro สาย Sakaisuji ลง Nippombashi Station แล้วเดินเข้าตลาด", "pay": "IC Card", "note": "เดินชิมอาหารทะเล ผลไม้ และอาหารท้องถิ่น", "start": 720, "end": 840, "lat": 34.6658, "lng": 135.5065, "en": "Kuromon Market"}, {"time": "14:00–14:45", "place": "Namba Yasaka Shrine", "how": "เดินจาก Kuromon Market ไปศาลเจ้า ประมาณ 15 นาที (ราว 1 กม.) หากเหนื่อยค่อยเรียกแท็กซี่ระยะสั้น", "pay": "เดิน: ไม่มีค่าเดินทาง / แท็กซี่: เงินสดหรือบัตรที่รองรับ", "note": "ระยะใกล้ เดินได้สบาย", "start": 840, "end": 885, "lat": 34.6625, "lng": 135.4959, "en": "Namba Yasaka Shrine"}, {"time": "15:00–17:30", "place": "Shinsaibashi", "how": "เดินจากศาลเจ้าไป Namba แล้วเดินขึ้นถนน Shinsaibashi-suji (ทางเดินมีหลังคา) ประมาณ 15–20 นาที หรือนั่ง Midosuji Line จาก Namba ไป Shinsaibashi 1 สถานี", "pay": "เดิน: ไม่มีค่าเดินทาง / รถไฟ: IC Card", "note": "เลือกตามความเหนื่อยและสภาพอากาศ", "start": 900, "end": 1050, "lat": 34.6741, "lng": 135.5016, "en": "Shinsaibashi-suji"}, {"time": "17:30–21:00", "place": "Dotonbori", "how": "เดินจาก Shinsaibashi ไป Dotonbori", "pay": "ไม่มีค่าเดินทาง", "note": "ชมป้ายกูลิโกะ ถ่ายรูป เดินเล่น และรับประทานอาหารเย็น / ถนน Midosuji เปิดไฟประดับทุกคืน (ถึงประมาณ 01:00) เดินชมได้ระหว่างทาง", "start": 1050, "end": 1260, "lat": 34.6687, "lng": 135.5013, "en": "Dotonbori / Glico Sign"}]}, {"day": 6, "date": "2026-12-06", "dow": "อาทิตย์", "label": "6 ธ.ค. (อาทิตย์)", "short": "Nara + Uji", "rows": [{"time": "08:00–09:00", "place": "Nara Park", "how": "ออกจากโรงแรมประมาณ 07:00 นั่ง Osaka Metro สาย Sakaisuji จาก Ebisucho ไป Nippombashi แล้วต่อ Kintetsu Railway จาก Kintetsu-Nippombashi ไป Kintetsu-Nara Station จากนั้นเดินเข้าสวน", "pay": "IC Card", "note": "แนะนำ Kintetsu เพราะสถานีอยู่ใกล้ Nara Park มากกว่า JR Nara / ขึ้นที่ Kintetsu-Nippombashi ใกล้โรงแรมกว่า Osaka-Namba", "start": 480, "end": 540, "lat": 34.6851, "lng": 135.843, "en": "Nara Park"}, {"time": "09:00–10:30", "place": "Todai-ji Temple", "how": "เดินจาก Nara Park ไป Todaiji Temple", "pay": "ไม่มีค่าเดินทาง", "note": "ค่าเข้าชมวัดแยกต่างหาก", "start": 540, "end": 630, "lat": 34.689, "lng": 135.8398, "en": "Todai-ji Temple"}, {"time": "10:30–12:00", "place": "Kasuga Taisha", "how": "เดินจาก Todaiji ไป Kasuga Taisha หรือใช้รถบัสท้องถิ่นหากต้องการลดระยะเดิน", "pay": "เดิน: ไม่มีค่าเดินทาง / รถบัส: IC Card หากรถรองรับ", "note": "ตรวจสอบค่าเข้าชมส่วนที่ต้องการเข้าชม", "start": 630, "end": 720, "lat": 34.6813, "lng": 135.8485, "en": "Kasuga Taisha"}, {"time": "12:00–14:00", "place": "รับประทานอาหารกลางวันและเดินทางไป Uji", "how": "ทานกลางวันแถวนารา แล้วเดินหรือนั่งรถบัสไป JR Nara Station นั่ง JR Nara Line ไป JR Uji Station โดยตรง (ประมาณ 30 นาที ไม่ต้องเปลี่ยนรถ)", "pay": "IC Card", "note": "รถสาย JR Nara Line จอด Uji ทุกขบวน ทั้งขบวนธรรมดาและ Rapid", "start": 720, "end": 840, "lat": 34.6805, "lng": 135.82, "en": "JR Nara Station"}, {"time": "14:30–15:30", "place": "Byodo-in Temple", "how": "เดินจาก JR Uji Station ไป Byodo-in Temple", "pay": "ไม่มีค่าเดินทาง", "note": "ค่าเข้าชมวัดแยกต่างหาก", "start": 870, "end": 930, "lat": 34.8893, "lng": 135.8077, "en": "Byodo-in Temple"}, {"time": "15:30–17:00", "place": "Uji Omotesando", "how": "เดินเที่ยวถนนหน้าวัดและร้านค้าต่าง ๆ", "pay": "ไม่มีค่าเดินทาง", "note": "ลองมัทฉะ ขนมชาเขียว และของฝาก", "start": 930, "end": 1020, "lat": 34.889, "lng": 135.8065, "en": "Uji Omotesando"}, {"time": "17:00 เป็นต้นไป", "place": "เดินทางกลับ Osaka", "how": "เดินข้ามสะพาน Uji ไป Keihan Uji Station นั่ง Keihan Uji Line ไป Chushojima เปลี่ยนเป็น Keihan Main Line ไป Kitahama แล้วต่อ Osaka Metro สาย Sakaisuji ไป Ebisucho เดินกลับโรงแรม", "pay": "IC Card", "note": "ใช้ IC Card ใบเดิมได้ตลอดเส้นทาง", "start": 1020, "end": 1110, "lat": 34.895, "lng": 135.8072, "en": "Keihan Uji Station"}]}, {"day": 7, "date": "2026-12-07", "dow": "จันทร์", "label": "7 ธ.ค. (จันทร์)", "short": "Kyoto", "rows": [{"time": "08:00–09:45", "place": "Fushimi Inari Taisha", "how": "ออกจากโรงแรมประมาณ 06:50 จาก Ebisucho Station นั่ง Sakaisuji Line ไป Kitahama Station แล้วเปลี่ยนเป็น Keihan Railway ไป Fushimi-Inari Station", "pay": "IC Card", "note": "เดินจากสถานีเข้าสู่ศาลเจ้า / วันนี้ค่ารถรวมประมาณ ¥1,500 ใช้ IC คุ้มกว่า Keihan Kyoto-Osaka Sightseeing Pass (¥2,160)", "start": 480, "end": 585, "lat": 34.9671, "lng": 135.7727, "en": "Fushimi Inari Taisha"}, {"time": "09:45–10:15", "place": "เดินทางไป Kiyomizu-dera", "how": "นั่ง Keihan Railway จาก Fushimi-Inari ไป Kiyomizu-Gojo Station แล้วแนะนำต่อแท็กซี่ขึ้นไปบริเวณวัด", "pay": "รถไฟ: IC Card / แท็กซี่: เงินสดหรือบัตรที่รองรับ", "note": "ลดการเดินขึ้นเนิน", "start": 585, "end": 615, "lat": 34.995, "lng": 135.7705, "en": "Kiyomizu-Gojo Station"}, {"time": "10:15–12:15", "place": "Kiyomizu-dera", "how": "เข้าชมวัด Kiyomizu-dera", "pay": "ไม่มีค่าเดินทาง", "note": "ค่าเข้าชมวัดแยกต่างหาก", "start": 615, "end": 735, "lat": 34.9949, "lng": 135.785, "en": "Kiyomizu-dera"}, {"time": "12:15–13:00", "place": "รับประทานอาหารกลางวัน", "how": "เลือกร้านอาหารบริเวณทางเดินใกล้ Kiyomizu-dera", "pay": "ไม่มีค่าเดินทาง", "note": "เลือกตามความสะดวกและเวลาที่มี", "start": 735, "end": 780, "lat": 34.9949, "lng": 135.785, "en": "Kiyomizu-dera"}, {"time": "13:00–14:00", "place": "Sannenzaka", "how": "เดินเที่ยวถนน Sannenzaka", "pay": "ไม่มีค่าเดินทาง", "note": "ถนนเก่า ร้านค้า และจุดถ่ายภาพ", "start": 780, "end": 840, "lat": 34.9983, "lng": 135.78, "en": "Sannenzaka"}, {"time": "14:00–15:00", "place": "Ninenzaka", "how": "เดินต่อจาก Sannenzaka ไป Ninenzaka", "pay": "ไม่มีค่าเดินทาง", "note": "เดินชมร้านค้าและบรรยากาศย่านเมืองเก่า", "start": 840, "end": 900, "lat": 34.9974, "lng": 135.7814, "en": "Ninenzaka"}, {"time": "15:00–15:45", "place": "Yasaka Shrine", "how": "เดินจาก Ninenzaka ไป Yasaka Shrine", "pay": "ไม่มีค่าเดินทาง", "note": "ชมศาลเจ้าและถ่ายภาพ", "start": 900, "end": 945, "lat": 35.0036, "lng": 135.7785, "en": "Yasaka Shrine"}, {"time": "15:45–18:00", "place": "Gion / Hanamikoji / Kawaramachi", "how": "เดินเที่ยวต่อจาก Yasaka Shrine ไปย่าน Gion และ Hanamikoji จากนั้นไป Kawaramachi", "pay": "ไม่มีค่าเดินทาง", "note": "ชมบรรยากาศเมือง Kyoto ช่วงเย็น", "start": 945, "end": 1080, "lat": 35.0035, "lng": 135.775, "en": "Gion / Hanamikoji"}, {"time": "18:00 เป็นต้นไป", "place": "รับประทานอาหารเย็นและเดินทางกลับ Osaka", "how": "จาก Gion-Shijo Station นั่ง Keihan Railway ไป Kitahama Station แล้วเปลี่ยนเป็น Osaka Metro สาย Sakaisuji ไป Ebisucho Station", "pay": "IC Card", "note": "ใช้ IC Card ใบเดิมได้", "start": 1080, "end": 1170, "lat": 35.003, "lng": 135.7735, "en": "Gion-Shijo Station"}]}, {"day": 8, "date": "2026-12-08", "dow": "อังคาร", "label": "8 ธ.ค. (อังคาร)", "short": "Katsuo-ji · ปราสาท · Umeda", "rows": [{"time": "09:30–11:30", "place": "Katsuo-ji Temple ⭐ ต้องไป", "how": "ออกจากโรงแรมประมาณ 08:15 จาก Daikokucho Station นั่ง Midosuji Line ซึ่งต่อเนื่องไปยัง Kita-Osaka Kyuko ลง Minoh-Kayano Station แล้วต่อ Hankyu Bus ไป Katsuo-ji", "pay": "รถไฟ: IC Card / รถบัส: IC Card หากรองรับ หรือวิธีชำระตามประกาศของผู้ให้บริการ", "note": "รถบัสไป Katsuo-ji วิ่งไม่ถี่ ควรเช็กรอบรถไว้ก่อน ถ้าพลาดรอบใช้แท็กซี่จาก Minoh-Kayano เป็นทางสำรอง", "start": 570, "end": 690, "lat": 34.8643, "lng": 135.4933, "en": "Katsuo-ji Temple"}, {"time": "11:30–13:30", "place": "เดินทางกลับและรับประทานอาหารกลางวัน", "how": "นั่ง Hankyu Bus กลับ Minoh-Kayano Station จากนั้นนั่งรถไฟกลับ Umeda", "pay": "รถบัส: วิธีชำระตามประกาศของผู้ให้บริการ / รถไฟ: IC Card", "note": "เผื่อเวลารอรถบัสและเดินทาง", "start": 690, "end": 810, "lat": 34.8184, "lng": 135.4957, "en": "Minoh-Kayano Station"}, {"time": "13:30–15:30", "place": "Osaka Castle Park", "how": "จาก Higashi-Umeda Station นั่ง Osaka Metro สาย Tanimachi ไป Tanimachi 4-chome (สายเดียว ไม่ต้องเปลี่ยนรถ) แล้วเดินเข้าสวนประมาณ 15 นาที", "pay": "IC Card", "note": "เน้นถ่ายภาพปราสาทจากด้านนอก ไม่เข้าพิพิธภัณฑ์ / จุดเด่น: Ote-mon, กำแพงหินและคูน้ำ, Nishinomaru Garden (ถ้ามีแรง) / ถ้าบัสจาก Katsuo-ji ช้า ให้ลดเวลาหรือตัด Nishinomaru Garden / ไฟประดับยามค่ำของปราสาท (~17:00–21:30) ไม่ตรงช่วงเวลานี้", "start": 810, "end": 930, "lat": 34.6873, "lng": 135.5259, "en": "Osaka Castle Park"}, {"time": "15:30–18:00", "place": "เดินทางไป Umeda / เดินเล่น / พักผ่อน", "how": "นั่ง Tanimachi Line จาก Tanimachi 4-chome กลับ Higashi-Umeda แล้วเดินเล่นหรือพักแถว Grand Front Osaka / LUCUA", "pay": "IC Card", "note": "เดินเล่น Grand Front Osaka / LUCUA / Hankyu Umeda (ตลาดคริสต์มาส Hankyu 18 พ.ย.–25 ธ.ค.) / ช่วงนี้เป็นเวลาเผื่อกรณีเดินทางจาก Katsuo-ji ช้า", "start": 930, "end": 1080, "lat": 34.7054, "lng": 135.4903, "en": "Grand Front Osaka"}, {"time": "18:00–20:00", "place": "Umeda / Osaka Station", "how": "เดินเล่น ช้อปปิ้ง และรับประทานอาหารเย็นบริเวณ Umeda และ Osaka Station", "pay": "ไม่มีค่าเดินทางระหว่างเดิน / รถไฟกลับโรงแรมใช้ IC Card", "note": "เดินทางกลับด้วย Osaka Metro สาย Midosuji ไป Daikokucho", "start": 1080, "end": 1200, "lat": 34.7025, "lng": 135.4959, "en": "Osaka Station / Umeda"}, {"time": "20:00–21:00", "place": "Midosuji Illumination (ฝั่ง Umeda–Yodoyabashi) (ตัวเลือก)", "how": "เดินจาก Umeda/Osaka Station ไปทางใต้ตามถนน Midosuji หรือนั่ง Midosuji Line ไป Yodoyabashi แล้วเดินชมไฟ จากนั้นกลับโรงแรมด้วย Midosuji Line", "pay": "ไม่มีค่าเดินทางระหว่างเดิน / IC Card", "note": "ไฟเปิดประมาณ 17:00–01:00 (3 พ.ย.–31 ธ.ค.) ตัดได้ถ้าเหนื่อย", "start": 1200, "end": 1260, "lat": 34.6937, "lng": 135.5022, "en": "Midosuji (Yodoyabashi)"}]}, {"day": 9, "date": "2026-12-09", "dow": "พุธ", "label": "9 ธ.ค. (พุธ)", "short": "USJ", "rows": [{"time": "ตลอดวัน", "place": "Universal Studios Japan (USJ)", "how": "จากโรงแรมเดินไป Shin-Imamiya Station นั่ง JR Osaka Loop Line ไป Nishikujo Station แล้วเปลี่ยนเป็น JR Yumesaki Line ไป Universal City Station", "pay": "IC Card", "note": "แนะนำออกจากโรงแรมแต่เช้าเพื่อไปถึงก่อนสวนสนุกเปิด", "start": 450, "end": 510, "lat": 34.6674, "lng": 135.439, "en": "Universal City Station"}, {"time": "ตลอดวัน", "place": "เที่ยว Universal Studios Japan", "how": "ใช้เวลาทั้งวันภายในสวนสนุก", "pay": "บัตรเข้าสวนสนุก USJ / Express Pass (ถ้าซื้อ)", "note": "เลือกรายละเอียดเครื่องเล่นและ Express Pass แยกภายหลัง", "start": 510, "end": 1260, "lat": 34.6654, "lng": 135.4323, "en": "Universal Studios Japan"}, {"time": "หลังสวนสนุกปิด", "place": "เดินทางกลับโรงแรม", "how": "จาก Universal City Station นั่ง JR Yumesaki Line ไป Nishikujo แล้วต่อ JR Osaka Loop Line กลับ Shin-Imamiya Station", "pay": "IC Card", "note": "ใช้ IC Card ใบเดิมได้", "start": 1260, "end": 1330, "lat": 34.6674, "lng": 135.439, "en": "Universal City Station"}]}, {"day": 10, "date": "2026-12-10", "dow": "พฤหัสบดี", "label": "10 ธ.ค. (พฤหัสบดี)", "short": "Kobe", "rows": [{"time": "09:30–12:00", "place": "Nunobiki Ropeway + Kobe Herb Gardens", "how": "ออกจากโรงแรมประมาณ 08:30 นั่ง Sakaisuji Line จาก Ebisucho ไป Nippombashi ต่อ Hanshin Namba Line (Rapid Express) จาก Kintetsu-Nippombashi ไป Kobe-Sannomiya โดยตรง จากนั้นนั่ง Kobe Municipal Subway 1 สถานีไป Shin-Kobe แล้วเดินไปสถานีกระเช้า", "pay": "รถไฟ: IC Card", "note": "ค่ากระเช้าและสวนสมุนไพรแยกต่างหาก / เช็กเวลาเปิดกระเช้าช่วงฤดูหนาวก่อนไป", "start": 570, "end": 720, "lat": 34.7065, "lng": 135.1942, "en": "Nunobiki Ropeway"}, {"time": "12:00–13:30", "place": "Kobe Beef", "how": "นั่งกระเช้าลงมา Shin-Kobe แล้วนั่ง Kobe Municipal Subway 1 สถานีกลับ Sannomiya", "pay": "IC Card", "note": "รับประทานเนื้อโกเบเป็นมื้อกลางวัน / แนะนำจองร้านล่วงหน้า", "start": 720, "end": 810, "lat": 34.6943, "lng": 135.1955, "en": "Sannomiya"}, {"time": "13:30–16:00", "place": "เดินเล่น / ช้อปปิ้งในเมือง Kobe", "how": "เดินเที่ยวบริเวณ Sannomiya และย่านใจกลางเมือง", "pay": "ไม่มีค่าเดินทาง", "note": "พักผ่อนและเลือกซื้อของตามความสนใจ", "start": 810, "end": 960, "lat": 34.6943, "lng": 135.1955, "en": "Sannomiya"}, {"time": "16:00–18:00", "place": "Meriken Park / Kobe Port Tower", "how": "เดินจาก Sannomiya ผ่าน Motomachi และ Nankinmachi (ไชน่าทาวน์) ไป Meriken Park ประมาณ 20 นาที หรือใช้แท็กซี่หากเหนื่อย", "pay": "เดิน: ไม่มีค่าเดินทาง / แท็กซี่: เงินสดหรือบัตรที่รองรับ", "note": "ชม Kobe Port Tower และบริเวณท่าเรือ / แวะชิมของว่างที่ไชน่าทาวน์ระหว่างทาง", "start": 960, "end": 1080, "lat": 34.6827, "lng": 135.1877, "en": "Meriken Park"}, {"time": "18:00–20:00", "place": "Harborland / Mosaic", "how": "เดินจาก Meriken Park ไป Harborland และ Mosaic", "pay": "ไม่มีค่าเดินทาง", "note": "ชมวิวท่าเรือช่วงค่ำและรับประทานอาหารเย็น", "start": 1080, "end": 1200, "lat": 34.6796, "lng": 135.1804, "en": "Harborland / Mosaic"}, {"time": "20:00–21:30", "place": "เดินทางกลับ Osaka", "how": "จาก Kobe Station หรือบริเวณใกล้เคียงเดินทางไป Osaka Station ด้วย JR จากนั้นต่อ JR Osaka Loop Line ไป Shin-Imamiya Station", "pay": "IC Card", "note": "กลับโรงแรม", "start": 1200, "end": 1290, "lat": 34.6795, "lng": 135.1789, "en": "Kobe Station"}]}, {"day": 11, "date": "2026-12-11", "dow": "ศุกร์", "label": "11 ธ.ค. (ศุกร์)", "short": "Tennoji · Namba", "rows": [{"time": "11:00–13:00", "place": "Shinsaibashi-suji (ช้อปกลางวัน) + อาหารกลางวัน", "how": "จากโรงแรมนั่ง Osaka Metro สาย Midosuji ไป Shinsaibashi (ตรวจสถานีต้นทางตามโรงแรมจริง) แล้วเดินเล่นถนน Shinsaibashi-suji (มีหลังคา)", "pay": "IC Card", "note": "ร้านส่วนใหญ่เปิด 10:00–11:00 / ย้ายช่วงช้อปมาไว้ตอนกลางวัน เพราะช่วงค่ำร้านปิด", "start": 660, "end": 780, "lat": 34.6741, "lng": 135.5016, "en": "Shinsaibashi-suji"}, {"time": "13:00–14:00", "place": "เดินทางไป Tennoji", "how": "นั่ง Midosuji Line จาก Shinsaibashi ไป Tennoji (สายเดียว ไม่ต้องเปลี่ยนรถ)", "pay": "IC Card", "note": "", "start": 780, "end": 840, "lat": 34.6466, "lng": 135.514, "en": "Tennoji Station"}, {"time": "14:00–17:30", "place": "Tenshiba / Tennoji Park (ตลาดคริสต์มาส)", "how": "เดินเข้า Tennoji Park ฝั่ง Tenshiba", "pay": "ไม่มีค่าเดินทาง", "note": "ตลาดคริสต์มาส 20 พ.ย.–25 ธ.ค. เข้าชมฟรี / เวลาเปิดปีนี้ยังไม่ยืนยัน (ปีก่อน 11:00–21:00) / อยู่จนฟ้ามืด (~17:00) เพื่อเห็นไฟตลาดตอนติด + มีเวลากินข้าว/พักเหนื่อย / ถ้ามีแรงเหลือ เดิน Keitakuen Garden ที่อยู่ในสวนเดียวกันได้ (ตัดได้)", "start": 840, "end": 1050, "lat": 34.649, "lng": 135.5125, "en": "Tennoji Park Tenshiba"}, {"time": "18:00–19:00", "place": "Hozenji Yokocho", "how": "นั่ง Midosuji Line จาก Tennoji ไป Namba (สายเดียว ประมาณ 12 นาที) แล้วเดินประมาณ 5 นาที", "pay": "IC Card", "note": "ซอยหินปูโบราณ โคมไฟเริ่มติดช่วงเย็น คนยังไม่แน่น", "start": 1080, "end": 1140, "lat": 34.667, "lng": 135.5017, "en": "Hozenji Yokocho"}, {"time": "19:00–20:30", "place": "Dotonbori / Glico Sign", "how": "เดินจาก Hozenji Yokocho ไป Dotonbori", "pay": "ไม่มีค่าเดินทาง", "note": "ป้ายกูลิโกะ ถ่ายรูปริมคลอง รับประทานอาหารเย็น (ล่องเรือ Tombori River Cruise ได้ช่วงนี้ ถ้าสนใจ)", "start": 1140, "end": 1230, "lat": 34.6687, "lng": 135.5013, "en": "Dotonbori / Glico Sign"}, {"time": "20:30–21:30", "place": "Midosuji Illumination (Namba–Shinsaibashi)", "how": "เดินจาก Dotonbori ขึ้นเหนือตามถนน Midosuji", "pay": "ไม่มีค่าเดินทาง", "note": "ไฟเปิดประมาณ 17:00–01:00 (3 พ.ย.–31 ธ.ค.) / ตาม Excel เดิม: 11 ธ.ค. เป็นคืนแรกของไฟ Hikari no Renaissance ที่ Nakanoshima เป็นทางเลือกเพิ่มได้ถ้ายังไหว", "start": 1230, "end": 1290, "lat": 34.6713, "lng": 135.5012, "en": "Midosuji (Shinsaibashi)"}, {"time": "21:30 เป็นต้นไป", "place": "เดินทางกลับโรงแรม", "how": "นั่ง Midosuji Line / เดินกลับโรงแรม (ตรวจเส้นทางตามโรงแรมจริงใน Google Maps)", "pay": "IC Card", "note": "", "start": 1290, "end": 1380, "lat": 34.65665, "lng": 135.50565, "en": "Hotel Arashi Nippombashi 2 No.008"}]}, {"day": 12, "date": "2026-12-12", "dow": "เสาร์", "label": "12 ธ.ค. (เสาร์)", "short": "Rinku · กลับ", "rows": [{"time": "07:30–08:30", "place": "รับประทานอาหารเช้า เช็กเอาต์ และฝากกระเป๋า", "how": "จัดกระเป๋า ตรวจเอกสารและของสำคัญ แล้วฝากกระเป๋า (ยืนยันที่ฝาก: โรงแรม / สถานี / สนามบิน)", "pay": "ไม่มีค่าเดินทาง", "note": "ผู้ใช้แจ้งว่าฝากกระเป๋าได้ / ที่ฝากและเวลาออกจากโรงแรมยังไม่ยืนยัน (ร่างแผนนี้สมมติออกประมาณ 08:30)", "start": 450, "end": 510, "lat": 34.65665, "lng": 135.50565, "en": "Hotel Arashi Nippombashi 2 No.008"}, {"time": "08:30–09:45", "place": "เดินทางไป Rinku Premium Outlets", "how": "จาก Shin-Imamiya Station นั่ง Nankai Airport Express ไป Rinku-Town Station แล้วเดินไป Outlet", "pay": "IC Card", "note": "ถึงก่อนเปิดประมาณ 10:00 (ตรวจเวลาเปิดจริงก่อนไป)", "start": 510, "end": 585, "lat": 34.4105, "lng": 135.2977, "en": "Rinku-Town Station"}, {"time": "10:00–16:00", "place": "Rinku Premium Outlets", "how": "เดินช้อปปิ้งและรับประทานอาหารกลางวัน", "pay": "ไม่มีค่าเดินทาง", "note": "อยู่จนถึงเวลาไปสนามบิน / เผื่อเวลาขอคืนภาษีที่ Outlet (ถ้าซื้อของ) / ถ้าฝากกระเป๋าที่โรงแรม ต้องวางแผนเวลารับกระเป๋าเพิ่ม", "start": 600, "end": 960, "lat": 34.41, "lng": 135.2977, "en": "Rinku Premium Outlets"}, {"time": "16:00–16:45", "place": "เดินทางไป Kansai International Airport (KIX)", "how": "จาก Rinku-Town Station นั่ง Nankai Railway ไป Kansai-Airport Station (ใกล้กัน ประมาณ 1 สถานี)", "pay": "IC Card", "note": "ไม่ต้องใช้ Rapi:t ขาออกจาก Shin-Imamiya แล้ว (ตรวจรอบรถจริงใน Google Maps)", "start": 960, "end": 1005, "lat": 34.4105, "lng": 135.2977, "en": "Rinku-Town Station"}, {"time": "16:45–19:45", "place": "สนามบิน Kansai International Airport", "how": "เช็กอิน โหลดกระเป๋า ผ่านขั้นตอนคืนภาษีและตรวจคนเข้าเมือง จากนั้นรอขึ้นเครื่อง", "pay": "ไม่มีค่าเดินทาง", "note": "เผื่อเวลาในสนามบิน", "start": 1005, "end": 1185, "lat": 34.4347, "lng": 135.244, "en": "Kansai International Airport (KIX)"}, {"time": "19:45", "place": "เที่ยวบินเดินทางกลับ", "how": "ออกเดินทางจาก Kansai International Airport", "pay": "บัตรโดยสารเครื่องบิน", "note": "สิ้นสุดทริปญี่ปุ่น 8 วัน 7 คืน", "start": 1185, "end": 1275, "lat": 34.4347, "lng": 135.244, "en": "Kansai International Airport (KIX)"}]}], "hotel": "Hotel Arashi Nippombashi 2 No.008"};
+const DAYS=DATA.days,COLORS=['#2563eb','#16a34a','#f59e0b','#9333ea','#dc2626','#0891b2','#db2777','#475569'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const fmt=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 
-/* ---- time in Japan (JST). ?now=2026-12-07T08:30 to simulate ---- */
+/* ---- always load the latest version from the same link ---- */
+try{navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});window.caches&&caches.keys().then(ks=>ks.forEach(k=>caches.delete(k)))}catch(e){}
+async function checkUpdate(){try{
+ const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});const t=await r.text();
+ const m=t.match(/const BUILD='(\d+)'/);
+ if(m&&m[1]!==BUILD&&sessionStorage.getItem('jp_upd')!==m[1]){sessionStorage.setItem('jp_upd',m[1]);const u=new URL(location.href);u.searchParams.set('v',m[1]);location.replace(u.toString())}
+}catch(e){}}
+checkUpdate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+
+/* ---- time (Japan) ; ?now=2026-12-07T08:30 simulates ---- */
 function jstNow(){
  const q=new URLSearchParams(location.search).get('now');
- if(q){const m=q.match(/(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/);if(m)return{date:`${m[1]}-${m[2]}-${m[3]}`,min:+m[4]*60+ +m[5],sim:true}}
+ if(q){const m=q.match(/(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/);if(m)return{date:`${m[1]}-${m[2]}-${m[3]}`,min:+m[4]*60+ +m[5]}}
  const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()).map(x=>[x.type,x.value]));
- return{date:`${p.year}-${p.month}-${p.day}`,min:(+p.hour%24)*60+ +p.minute,sim:false};
+ return{date:`${p.year}-${p.month}-${p.day}`,min:(+p.hour%24)*60+ +p.minute};
 }
-const abs=(d,m)=>Date.parse(d.date+'T00:00:00Z')/60000+m;
-function status(now){
- const t=abs({date:now.date},now.min);
- DAYS.forEach(d=>d.rows.forEach(x=>{x.s=abs(d,x.start);x.e=abs(d,x.end);x.st=t>=x.e?'done':(t>=x.s?'act':'todo');}));
- return t;
-}
-function costsOf(x){
- const out=[];[['pay',x.pay],['note',x.note],['chg',x.chg],['how',x.how]].forEach(([k,txt])=>{const m=txt.match(/¥[\d,]+(?:\s?[–-]\s?¥?[\d,]+)?/g);if(m)out.push({text:txt,amts:m})});return out;
-}
-function payClass(p){
- if(/Rapi:t|บัตรเข้า|บัตรโดยสาร|e-ticket/i.test(p))return'tk';
- if(/\/.*(แท็กซี่)|(แท็กซี่).*\//.test(p))return'mix';
- if(/IC Card/.test(p)&&/เดิน/.test(p))return'mix';
- if(/IC Card/.test(p))return'ic';
- if(/ไม่มีค่าเดินทาง/.test(p))return'free';
- return'';
-}
-const gm=(x)=>`https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}&travelmode=${/เดิน/.test(x.how.slice(0,12))?'walking':'transit'}`;
-const gs=(x)=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.en+' Japan')}`;
+const absT=(d,m)=>Date.parse(d+'T00:00:00Z')/60000+m;
+let now;
+function status(){now=jstNow();const t=absT(now.date,now.min);
+ DAYS.forEach((d,di)=>d.rows.forEach((x,i)=>{x.k=di+':'+i;x.s=absT(d.date,x.start);x.e=absT(d.date,x.end);x.st=t>=x.e?'done':(t>=x.s?'act':'todo')}));
+ $('clock').textContent=`ญี่ปุ่น ${now.date.slice(8)}/${now.date.slice(5,7)} ${fmt(now.min)}`}
 
-/* ---------- PHOTOS (Wikipedia, loaded in your browser) ---------- */
-const PHOTO_OVERRIDE={}; // ใส่รูปเองได้: 'ชื่อ en ของสถานที่':'https://...jpg'
-const WQ={'Kansai International Airport (KIX)':'Kansai International Airport','Kuromon Market':'Kuromon Ichiba Market','Namba Yasaka Shrine':'Namba Yasaka Shrine','Shinsaibashi-suji':'Shinsaibashi','Dotonbori / Glico Sign':'Dotonbori','Nara Park':'Nara Park','Todai-ji Temple':'Todai-ji','Kasuga Taisha':'Kasuga-taisha','Byodo-in Temple':'Byodo-in','Uji Omotesando':'Uji Kyoto','Fushimi Inari Taisha':'Fushimi Inari-taisha','Kiyomizu-dera':'Kiyomizu-dera','Sannenzaka':'Sannenzaka Ninenzaka Kyoto','Ninenzaka':'Sannenzaka Ninenzaka Kyoto','Yasaka Shrine':'Yasaka Shrine','Gion / Hanamikoji':'Gion Kyoto','Katsuo-ji Temple':'Katsuo-ji Minoh','Osaka Castle Park':'Osaka Castle','Grand Front Osaka':'Grand Front Osaka','Umeda Sky Building':'Umeda Sky Building','Osaka Station / Umeda':'Umeda Osaka','Universal Studios Japan':'Universal Studios Japan','Nunobiki Ropeway':'Shin-Kobe Ropeway Nunobiki Herb Gardens','Sannomiya':'Sannomiya Kobe','Meriken Park':'Meriken Park','Harborland / Mosaic':'Kobe Harborland','Rinku Premium Outlets':'Rinku Premium Outlets','Abeno Harukas 300':'Abeno Harukas','Shinsekai / Tsutenkaku':'Tsutenkaku','Namba / Shinsaibashi':'Namba Osaka','Tennoji Park Tenshiba':'Tennoji Park','Hozenji Yokocho':'Hozenji Yokocho Osaka','Midosuji (Yodoyabashi)':'Midosuji','Midosuji (Shinsaibashi)':'Midosuji'};
-const ROWMAP={};DAYS.forEach((d,di)=>d.rows.forEach((x,i)=>{x.k=di+':'+i;ROWMAP[x.k]=x}));
-const thumbMem=store.get('jp4_thumbs',{}),inflight={};
-function wqOf(x){if(PHOTO_OVERRIDE[x.en])return'override';if(/Station|Hotel Arashi/.test(x.en))return null;return WQ[x.en]||(x.en+' Japan')}
+/* ---- photos (Wikipedia) ---- */
+const PHOTO_OVERRIDE={}; // 'ชื่อ en':'https://...jpg'
+const WQ={'Kansai International Airport (KIX)':'Kansai International Airport','Kuromon Market':'Kuromon Ichiba Market','Shinsaibashi-suji':'Shinsaibashi','Dotonbori / Glico Sign':'Dotonbori','Todai-ji Temple':'Todai-ji','Kasuga Taisha':'Kasuga-taisha','Byodo-in Temple':'Byodo-in','Uji Omotesando':'Uji Kyoto','Fushimi Inari Taisha':'Fushimi Inari-taisha','Sannenzaka':'Sannenzaka Ninenzaka Kyoto','Ninenzaka':'Sannenzaka Ninenzaka Kyoto','Gion / Hanamikoji':'Gion Kyoto','Katsuo-ji Temple':'Katsuo-ji Minoh','Osaka Castle Park':'Osaka Castle','Osaka Station / Umeda':'Umeda Osaka','Nunobiki Ropeway':'Shin-Kobe Ropeway Nunobiki Herb Gardens','Sannomiya':'Sannomiya Kobe','Harborland / Mosaic':'Kobe Harborland','Tennoji Park Tenshiba':'Tennoji Park','Hozenji Yokocho':'Hozenji Yokocho Osaka','Midosuji (Yodoyabashi)':'Midosuji','Midosuji (Shinsaibashi)':'Midosuji'};
+const thumbMem=store.get('jpF_thumbs',{}),inflight={};
+const wqOf=x=>PHOTO_OVERRIDE[x.en]?'o':(/Station|Hotel Arashi/.test(x.en)?null:(WQ[x.en]||x.en+' Japan'));
 async function thumbFor(x){
  if(PHOTO_OVERRIDE[x.en])return PHOTO_OVERRIDE[x.en];const q=wqOf(x);if(!q)return null;
  if(q in thumbMem)return thumbMem[q];if(inflight[q])return inflight[q];
  inflight[q]=(async()=>{try{
   const r=await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrsearch='+encodeURIComponent(q)+'&gsrlimit=3&prop=pageimages&piprop=thumbnail&pithumbsize=500&origin=*');
   const d=await r.json();const ps=Object.values((d.query&&d.query.pages)||{}).sort((a,b)=>a.index-b.index);
-  const p=ps.find(p=>p.thumbnail);const src=p?p.thumbnail.source:null;thumbMem[q]=src;store.set('jp4_thumbs',thumbMem);return src}catch(e){return null}finally{delete inflight[q]}})();
- return inflight[q];
-}
-function fallbackThumb(x){const c=x.en.toLowerCase();const e=/hotel/.test(c)?'🏨':/airport/.test(c)?'✈️':/shrine|temple|ji |-ji|taisha|in temple/.test(c)?'⛩️':/park|garden|tenshiba/.test(c)?'🌳':/market|hozenji|dotonbori|shinsekai/.test(c)?'🍜':/castle|sky|harukas|tower|tsutenkaku/.test(c)?'🏯':/midosuji|illumination/.test(c)?'✨':'📍';
+  const p=ps.find(p=>p.thumbnail);const s=p?p.thumbnail.source:null;thumbMem[q]=s;store.set('jpF_thumbs',thumbMem);return s}catch(e){return null}finally{delete inflight[q]}})();
+ return inflight[q]}
+function fb(x){const c=x.en.toLowerCase();const e=/hotel/.test(c)?'🏨':/airport/.test(c)?'✈️':/station/.test(c)?'🚉':/shrine|temple|-ji|taisha|byodo/.test(c)?'⛩️':/park|garden|tenshiba/.test(c)?'🌳':/market|hozenji|dotonbori|outlet|rinku/.test(c)?'🍜':/castle|tower/.test(c)?'🏯':/midosuji/.test(c)?'✨':'📍';
  return 'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" rx="14" fill="#dbe6ef"/><text x="40" y="54" font-size="38" text-anchor="middle">${e}</text></svg>`)}
-function fillThumbs(root){if(!root)return;root.querySelectorAll('img[data-k]').forEach(async img=>{const x=ROWMAP[img.dataset.k];if(!x)return;const s=await thumbFor(x);if(s){img.src=s;img.classList.add('real')}})}
-let activeDay=0,tab='ov',now,tnow,map,layer;
+const ROW={};function index(){DAYS.forEach((d,di)=>d.rows.forEach((x,i)=>{x.k=di+':'+i;ROW[x.k]=x}))}
+function fill(root){if(!root)return;root.querySelectorAll('img[data-k]').forEach(async img=>{const x=ROW[img.dataset.k];if(!x)return;const s=await thumbFor(x);if(s){img.src=s;img.classList.add('real')}})}
 
-function header(){
- const total=DAYS.reduce((a,d)=>a+d.rows.length,0),done=DAYS.reduce((a,d)=>a+d.rows.filter(x=>x.st==='done').length,0);
- const chg=DAYS.reduce((a,d)=>a+d.rows.filter(x=>x.changed).length,0);
- const spots=new Set();DAYS.forEach(d=>d.rows.forEach(x=>spots.add(x.en)));
- const pct=Math.round(done/total*100);
- $('sub').textContent=`ฐาน: ${DATA.hotel} · เวลาญี่ปุ่น ${now.date.slice(8)}/${now.date.slice(5,7)} ${fmt(now.min)}${now.sim?' (จำลอง)':''}`;
- $('kpis').innerHTML=`<div class="kpi"><b>${DAYS.length}</b><span>วัน</span></div><div class="kpi"><b>${total}</b><span>รายการ</span></div><div class="kpi"><b>${chg}</b><span>เปลี่ยนจากเดิม</span></div><div class="kpi"><b>${pct}%</b><span>ผ่านไปแล้ว</span><div class="bar"><i style="width:${pct}%"></i></div></div>`;
-}
-function hero(){
- const all=DAYS.flatMap(d=>d.rows.map(x=>({d,x})));
- const act=all.filter(o=>o.x.st==='act'),nxt=all.find(o=>o.x.st==='todo');
- const today=DAYS.find(d=>d.date===now.date);
- let h='';
- if(act.length){
-  const o=act[act.length-1];
-  h+=`<div class="lab">● ตอนนี้ · DAY ${DAYS.indexOf(o.d)+1}</div><div class="big">${esc(o.x.place)}</div><div class="meta">${esc(o.x.time)} · ${esc(o.x.how)}</div>`;
- }else if(nxt){
-  const di=DAYS.indexOf(nxt.d),isToday=nxt.d.date===now.date;
-  h+=`<div class="lab">${isToday?'วันนี้ · ว่างช่วงนี้':(now.date<DAYS[0].date?'ก่อนเริ่มทริป · ถัดไป':'วันนี้จบแล้ว · ถัดไป')}</div><div class="big">DAY ${di+1} · ${esc(nxt.d.label)}</div><div class="meta">${esc(nxt.d.title)}</div>`;
-  if(nxt.d.depart&&!isToday)h+=`<div class="meta" style="color:#a5342e;font-weight:700">⏰ ออกจากโรงแรมประมาณ ${nxt.d.depart} น.</div>`;
- }else{h+=`<div class="lab">จบทริป</div><div class="big">ขอบคุณสำหรับทริปญี่ปุ่น 8 วัน 7 คืน 🎌</div>`;}
- if(nxt){h+=`<div class="nx"><b>ถัดไป:</b> ${nxt.d.date===now.date?'':esc(nxt.d.label)+' · '}${esc(nxt.x.time)} · ${esc(nxt.x.place)}</div>`}
- $('hero').innerHTML=h;
-}
+const nav=x=>`https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}&travelmode=transit`;
+let view='day',active=0,sel=store.get('jpF_sel',null)||DAYS.map((_,i)=>i),map,layer,markers=[],ovMap,ovLayer;
+function sizeMaps(){const h=Math.max(360,innerHeight-$('top').offsetHeight);$('map').style.height=h+'px';$('ovmap').style.height=h+'px';
+ [map,ovMap].forEach(m=>m&&m.invalidateSize())}
 function strip(){
- $('daystrip').innerHTML=DAYS.map((d,i)=>{const past=d.rows.every(x=>x.st==='done');return`<button class="daybtn ${i===activeDay?'on':''} ${d.date===now.date?'today':''} ${past?'past':''}" data-i="${i}">${d.day}<small>${esc(d.dow)}</small></button>`}).join('');
- $('daystrip').querySelectorAll('button').forEach(b=>b.onclick=()=>{activeDay=+b.dataset.i;renderPlan();strip()});
-}
-function renderPlan(){
- const d=DAYS[activeDay],col=COLORS[activeDay];
- $('dtitle').textContent=`DAY ${activeDay+1} · ${d.label}`;
- $('dsum').textContent=`${d.title} · ${d.city}${d.depart?' · ออกจากโรงแรม ~'+d.depart:''}`;
- let n=0;
- $('tl').innerHTML=d.rows.map((x,i)=>{
-  n++;const pc=payClass(x.pay),cs=costsOf(x);
-  const amts=[...new Set(cs.flatMap(c=>c.amts))];
-  return`<div class="row ${x.st}" data-i="${i}"><div class="num">${x.st==='done'?'✓':n}</div><div>
-   <div class="t">${esc(x.time)}</div><div class="pl">${esc(x.place)}</div>
-   ${wqOf(x)?`<img class="thumb" data-k="${x.k}" loading="lazy" alt="${esc(x.place)}" src="${fallbackThumb(x)}">`:''}
-   <div class="chips">${x.st==='act'?'<span class="chip now">ตอนนี้</span>':''}${x.must?'<span class="chip must">⭐ ต้องไป / อยากไป</span>':''}${x.opt?`<span class="chip opt">${esc(x.opt)}</span>`:''}${x.newrow?'<span class="chip new">เพิ่มใหม่</span>':''}${x.pay?`<span class="chip ${pc}">${esc(x.pay)}</span>`:''}${amts.map(a=>`<span class="chip warn">${esc(a)}</span>`).join('')}${x.changed?'<span class="chip chg">เปลี่ยนจากแผนเดิม</span>':''}${x.toho?'<span class="chip warn">⚠ ชื่อโรงแรมใน Excel ต่างจาก pin</span>':''}</div>
-   <div class="how">${esc(x.how)}</div>
-   ${x.note?`<div class="note">📝 ${esc(x.note)}</div>`:''}
-   ${x.tip?`<div class="tipbox">💡 ${esc(x.tip)}</div>`:''}
-   ${x.changed?`<div class="chgbox">🔁 ${esc(x.chg)}</div>`:''}
-   <div class="btns"><button class="btn" data-pin="${i}">ดูบนแผนที่</button><a class="btn p" target="_blank" rel="noopener" href="${gm(x)}">นำทาง ↗</a><a class="btn" target="_blank" rel="noopener" href="${gs(x)}">ค้นหา</a></div>
-  </div></div>`}).join('');
- fillThumbs($('tl'));
- $('tl').querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>focusPin(+b.dataset.pin));
- drawMap();
- const a=$('tl').querySelector('.row.act');if(a&&d.date===now.date&&!window._sc){window._sc=1;setTimeout(()=>a.scrollIntoView({block:'center',behavior:'smooth'}),150)}
-}
-let markers=[];
-function drawMap(){
- if(typeof L==='undefined'){$('map').innerHTML='<div class="muted" style="padding:20px">โหลดแผนที่ไม่ได้ (ต้องใช้อินเทอร์เน็ต)</div>';return}
- if(!map){map=L.map('map',{zoomControl:false,scrollWheelZoom:false});L.control.zoom({position:'topright'}).addTo(map);
-  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'}).addTo(map);layer=L.layerGroup().addTo(map)}
- layer.clearLayers();markers=[];
- const d=DAYS[activeDay],col=COLORS[activeDay],line=[];
- d.rows.forEach((x,i)=>{
-  const ll=[x.lat,x.lng];const last=line[line.length-1];if(!last||last[0]!==ll[0]||last[1]!==ll[1])line.push(ll);
-  const bg=x.st==='done'?'#9aa9b9':x.st==='act'?'#d97706':col;
-  const m=L.marker(ll,{icon:L.divIcon({className:'',html:`<div class="ppin" style="--bc:${bg}">${wqOf(x)?`<img data-k="${x.k}" alt="" src="${fallbackThumb(x)}">`:`<div style="display:grid;place-items:center;height:100%;font-size:22px">${x.en.includes('Hotel')?'🏨':'🚉'}</div>`}<b>${i+1}</b></div>`,iconSize:[46,46],iconAnchor:[23,23],popupAnchor:[0,-24]})}).bindPopup(`<div class="pop">${wqOf(x)?`<img data-k="${x.k}" alt="" src="${fallbackThumb(x)}">`:''}<b>${i+1}. ${esc(x.place)}</b><br>${esc(x.time)}${x.opt?'<br><i>'+esc(x.opt)+'</i>':''}</div>`);
-  m.addTo(layer);markers[i]=m;m.on('add',()=>fillThumbs(m.getElement()));m.on('popupopen',e=>fillThumbs(e.popup.getElement()));
- });
+ if(view==='day')$('strip').innerHTML=DAYS.map((d,i)=>`<button class="db ${i===active?'on':''} ${d.date===now.date?'today':''}" style="--c:${COLORS[i]}" data-i="${i}">${d.day}<small>${esc(d.dow)}</small></button>`).join('');
+ else $('strip').innerHTML=`<button class="db all" data-a="all">ทุกวัน</button>`+DAYS.map((d,i)=>`<button class="db ${sel.includes(i)?'on':'off'}" style="--c:${COLORS[i]}" data-i="${i}">${d.day}<small>${esc(d.dow)}</small></button>`).join('');
+ $('strip').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  if(view==='day'){active=+b.dataset.i;renderDay();strip();window.scrollTo(0,0)}
+  else{if(b.dataset.a)sel=sel.length===DAYS.length?[]:DAYS.map((_,i)=>i);else{const i=+b.dataset.i;sel=sel.includes(i)?sel.filter(k=>k!==i):[...sel,i].sort((a,b)=>a-b)}
+   store.set('jpF_sel',sel);renderOv(true);strip()}});
+ setTimeout(sizeMaps,0)}
+function tiles(m){L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'}).addTo(m)}
+function nextCard(d,di){
+ let x,lab;
+ if(d.date===now.date){
+  const act=d.rows.filter(r=>r.st==='act');
+  if(act.length){x=act[act.length-1];lab='● ตอนนี้'}
+  else{x=d.rows.find(r=>r.st==='todo');lab='ถัดไป'}
+  if(!x){$('next').innerHTML=`<div class="tx"><div class="lab">วันนี้จบแล้ว</div><div class="pl">พักผ่อนให้เต็มที่ 🌙</div></div>`;return}
+ }else{x=d.rows[0];lab='เริ่มวันนี้'}
+ $('next').innerHTML=`<div class="tx"><div class="lab">${lab}</div><div class="pl">${esc(x.place)}</div><div class="tm">${esc(x.time)}</div></div><a class="go" target="_blank" rel="noopener" href="${nav(x)}">นำทาง ↗</a>`}
+function renderDay(){
+ const d=DAYS[active],col=COLORS[active];
+ $('dt').textContent=`${d.label} · ${d.short}`;$('ds').textContent=`${d.rows.length} รายการ · เลื่อนลงเพื่อดูรายละเอียดทั้งหมด`;
+ nextCard(d,active);
+ $('tl').innerHTML=d.rows.map((x,i)=>`<div class="row ${x.st}" style="--c:${col}"><div class="num">${x.st==='done'?'✓':i+1}</div><div>
+  <div class="t">${esc(x.time)}</div><div class="pl">${esc(x.place)}</div>
+  <div class="how">${esc(x.how)}</div>
+  ${x.pay?`<span class="pay">${esc(x.pay)}</span>`:''}
+  ${x.note?`<div class="note">📝 ${esc(x.note)}</div>`:''}
+  <div class="btns"><button class="btn" data-pin="${i}">ดูบนแผนที่</button><a class="btn p" target="_blank" rel="noopener" href="${nav(x)}">นำทาง ↗</a></div></div>
+  ${wqOf(x)?`<img class="thumb" data-k="${x.k}" loading="lazy" alt="" src="${fb(x)}">`:`<div></div>`}</div>`).join('');
+ fill($('tl'));
+ $('tl').querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>{const m=markers[+b.dataset.pin];window.scrollTo({top:0,behavior:'smooth'});if(m&&map){map.setView(m.getLatLng(),Math.max(map.getZoom(),15));m.openPopup()}});
+ if(typeof L==='undefined'){$('map').innerHTML='<div style="padding:20px;color:#66768a">โหลดแผนที่ไม่ได้</div>';return}
+ if(!map){map=L.map('map',{zoomControl:false,attributionControl:false,scrollWheelZoom:false});L.control.zoom({position:'topright'}).addTo(map);tiles(map);layer=L.layerGroup().addTo(map)}
+ layer.clearLayers();markers=[];const line=[];
+ d.rows.forEach((x,i)=>{const ll=[x.lat,x.lng],last=line[line.length-1];if(!last||last[0]!==ll[0]||last[1]!==ll[1])line.push(ll);
+  const bg=x.st==='done'?'#9aa9b9':x.st==='act'?'#f59e0b':col;
+  const m=L.marker(ll,{icon:L.divIcon({className:'',html:`<div class="ppin" style="--bc:${bg}">${wqOf(x)?`<img data-k="${x.k}" alt="" src="${fb(x)}">`:`<div style="display:grid;place-items:center;height:100%;font-size:22px">${/Hotel/.test(x.en)?'🏨':'🚉'}</div>`}<b>${i+1}</b></div>`,iconSize:[46,46],iconAnchor:[23,23],popupAnchor:[0,-24]})})
+   .bindPopup(`<div class="pop">${wqOf(x)?`<img data-k="${x.k}" alt="" src="${fb(x)}">`:''}<b>${i+1}. ${esc(x.place)}</b><br>${esc(x.time)}</div>`);
+  m.addTo(layer);markers[i]=m;m.on('add',()=>fill(m.getElement()));m.on('popupopen',e=>fill(e.popup.getElement()))});
  if(line.length>1)L.polyline(line,{color:col,weight:3,opacity:.75,dashArray:'6 7'}).addTo(layer);
- setTimeout(()=>{map.invalidateSize();map.fitBounds(L.latLngBounds(line).pad(.25),{maxZoom:14})},60);
-}
-function focusPin(i){const m=markers[i];if(!m||!map)return;map.setView(m.getLatLng(),Math.max(map.getZoom(),15));m.openPopup();$('map').scrollIntoView({block:'center',behavior:'smooth'})}
-
-function renderChg(){
- let n=0,h='<div class="panel">';
- DAYS.forEach((d,di)=>{const rs=d.rows.filter(x=>x.changed);if(!rs.length)return;
-  h+=`<div class="dayh">DAY ${di+1} · ${esc(d.label)} — ${rs.length} รายการ</div>`;
-  rs.forEach(x=>{n++;h+=`<div class="card"><div class="t">${esc(x.time)}</div><b>${esc(x.place)}</b><div class="chgbox">🔁 ${esc(x.chg)}</div></div>`});
- });
- $('tab-chg').innerHTML=`<div class="notice">มี <b>${n}</b> รายการที่ปรับจากแผนเดิม (ตามคอลัมน์ "การเปลี่ยนแปลงจากแผนเดิม" ใน Excel)</div>`+h+'</div>';
-}
-const TODO=[
- ['icoca','เพิ่ม ICOCA ลง Apple Wallet / ซื้อบัตรจริงที่สนามบิน','ใช้ทุกวัน เติมเงินผ่าน Apple Pay (มัดจำบัตรจริง ¥500)'],
- ['rapit-in','Nankai Rapi:t e-ticket ขาเข้า KIX → Shin-Imamiya (5 ธ.ค.)','ตั๋วดิจิทัลแยกจาก IC Card'],
- ['rapit-out','Nankai Rapi:t e-ticket ขาออก Shin-Imamiya → KIX (12 ธ.ค. รอบ ~13:00)','ให้ถึงสนามบินก่อน 14:00 · สำรอง: Airport Express ใช้ IC ได้'],
- ['katsuo','เช็กเวลารถบัส Hankyu ไป Katsuo-ji (8 ธ.ค.)','รถไม่ถี่ · สำรอง: แท็กซี่จาก Minoh-Kayano'],
- ['ropeway','เช็กเวลาเปิดกระเช้า Nunobiki ช่วงฤดูหนาว (10 ธ.ค.)','ค่ากระเช้า/สวนสมุนไพรแยกต่างหาก'],
- ['beef','จองร้านเนื้อโกเบ (10 ธ.ค.)','แนะนำจองล่วงหน้า'],
- ['usj','บัตรเข้า USJ / Express Pass ถ้าจะซื้อ (9 ธ.ค.)','เลือกรายละเอียดเครื่องเล่นภายหลัง'],
- ['hotel','ยืนยันชื่อโรงแรมและเส้นทางจากโรงแรมไปสถานี','Excel ยังมีทั้ง TOHO HOTEL EBISU / Ebisucho / Daikokucho แต่ pin ใช้ Hotel Arashi Nippombashi 2']
-];
-function renderPay(){
- const chk=store.get('jp2_chk',{});
- let h=`<div class="grid two"><div><div class="panel"><div class="ph"><h2>สรุปบัตรที่ต้องเตรียม</h2></div>${DATA.cards.map(c=>`<div class="card"><b>${esc(c[0])}</b><p>${esc(c[1])}</p></div>`).join('')}</div>
- <div class="panel" style="margin-top:12px"><div class="ph"><h2>เช็กลิสต์ก่อนไป</h2><div class="muted">ติ๊กแล้วจำไว้ในเครื่องนี้</div></div><div id="chk">${TODO.map(t=>`<label class="chk ${chk[t[0]]?'d':''}"><input type="checkbox" data-k="${t[0]}" ${chk[t[0]]?'checked':''}><div><span>${esc(t[1])}</span><small>${esc(t[2])}</small></div></label>`).join('')}</div></div></div>
- <div class="panel"><div class="ph"><h2>ค่าใช้จ่ายที่ระบุใน Excel</h2><div class="muted">เฉพาะรายการที่มีตัวเลข ¥ ในไฟล์ (ราคาประมาณ)</div></div>`;
- let any=false;
- DAYS.forEach((d,di)=>{const items=d.rows.flatMap(x=>{const seen=new Set();return costsOf(x).filter(c=>!seen.has(c.text)&&seen.add(c.text)).map(c=>({x,c}))});if(!items.length)return;any=true;
-  h+=`<div class="dayh">DAY ${di+1} · ${esc(d.label)}</div>`+items.map(({x,c})=>`<div class="card"><b>${esc(x.place)}</b> <span class="amt">${[...new Set(c.amts)].map(esc).join(' · ')}</span><p>${esc(c.text)}</p></div>`).join('')});
- h+=`</div></div>`;
- $('tab-pay').innerHTML=h;
- $('chk').querySelectorAll('input').forEach(i=>i.onchange=()=>{chk[i.dataset.k]=i.checked;store.set('jp2_chk',chk);i.closest('.chk').classList.toggle('d',i.checked)});
-}
-
-/* ---------- OVERVIEW ---------- */
-const isHub=n=>n===DATA.hotel||/Kansai International Airport/.test(n);
-let ovMap,ovLayer,ovSel=store.get('jp3_sel',null)||DAYS.map((_,i)=>i);
-function places(){ // unique place per day, first occurrence order
- const out=[];DAYS.forEach((d,di)=>{const seen=new Set();d.rows.forEach(x=>{if(isHub(x.en)||seen.has(x.en))return;seen.add(x.en);out.push({di,x,n:seen.size})})});return out}
-function hav(a,b){const R=6371,r=v=>v*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lng-a.lng);const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
-function ovChips(){
- $('ovchips').innerHTML=`<button class="oc ctl" data-a="all">ทุกวัน</button><button class="oc ctl" data-a="none">ล้าง</button>`+DAYS.map((d,i)=>`<button class="oc ${ovSel.includes(i)?'on':''}" style="--c:${COLORS[i]}" data-i="${i}"><i></i>${d.day} ธ.ค. · ${esc(d.city)}</button>`).join('');
- $('ovchips').querySelectorAll('button').forEach(b=>b.onclick=()=>{
-  if(b.dataset.a==='all')ovSel=DAYS.map((_,i)=>i);else if(b.dataset.a==='none')ovSel=[];
-  else{const i=+b.dataset.i;ovSel=ovSel.includes(i)?ovSel.filter(k=>k!==i):[...ovSel,i].sort((a,b)=>a-b)}
-  store.set('jp3_sel',ovSel);renderOv(false)});
-}
-function renderOv(fit=true){
- ovChips();
- const all=places().filter(p=>ovSel.includes(p.di));
+ setTimeout(()=>{sizeMaps();map.fitBounds(L.latLngBounds(line).pad(.35),{maxZoom:15,paddingBottomRight:[0,70]})},80)}
+function renderOv(fit){
+ const pl=[];DAYS.forEach((d,di)=>{if(!sel.includes(di))return;const seen=new Set();d.rows.forEach(x=>{if(/Hotel Arashi|Kansai International/.test(x.en)||seen.has(x.en))return;seen.add(x.en);pl.push({di,x,n:seen.size})})});
  if(typeof L!=='undefined'){
-  if(!ovMap){ovMap=L.map('ovmap',{zoomControl:false,scrollWheelZoom:false}).setView([34.75,135.5],9);L.control.zoom({position:'topright'}).addTo(ovMap);
-   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles © Esri'}).addTo(ovMap);ovLayer=L.layerGroup().addTo(ovMap)}
-  ovLayer.clearLayers();const pts=[];
-  const hx=DAYS[0].rows.find(x=>x.en===DATA.hotel);
-  L.marker([hx.lat,hx.lng],{icon:L.divIcon({className:'',html:'<div class="dp h">🏨</div>',iconSize:[24,24],iconAnchor:[12,12]}),zIndexOffset:500}).bindPopup('<b>'+esc(DATA.hotel)+'</b><br>โรงแรม (ฐานทุกวัน)').addTo(ovLayer);
-  all.forEach((p,k)=>{
-   // nudge places sharing identical coords across days so every colour stays visible
-   const same=all.filter((q,j)=>j<k&&q.x.lat===p.x.lat&&q.x.lng===p.x.lng).length;
-   const ll=[p.x.lat+same*0.00035,p.x.lng+same*0.00035];pts.push(ll);
-   L.marker(ll,{icon:L.divIcon({className:'',html:`<div class="dp" style="background:${COLORS[p.di]}">${p.n}</div>`,iconSize:[20,20],iconAnchor:[10,10],popupAnchor:[0,-10]})})
-    .bindPopup(`<b>${esc(p.x.place)}</b><br><span style="color:${COLORS[p.di]};font-weight:800">${DAYS[p.di].day} ธ.ค. · ${esc(DAYS[p.di].dow)}</span> · ลำดับ ${p.n}<br>${esc(p.x.time)}${p.x.opt?'<br><i>'+esc(p.x.opt)+'</i>':''}`.replace(/^/,wqOf(p.x)?`<div class="pop"><img data-k="${p.x.k}" alt="" src="${fallbackThumb(p.x)}"></div>`:'')).on('popupopen',e=>fillThumbs(e.popup.getElement())).addTo(ovLayer)});
-  setTimeout(()=>{ovMap.invalidateSize();if(fit&&pts.length)ovMap.fitBounds(L.latLngBounds(pts).pad(.12))},60);
- }else $('ovmap').innerHTML='<div class="muted" style="padding:20px">โหลดแผนที่ไม่ได้ (ต้องใช้อินเทอร์เน็ต)</div>';
- renderNear(all);renderByDays();
-}
-function renderNear(all){
- const rad=+$('rad').value,stn=$('stn').checked;
- const ps=all.filter(p=>stn||!/Station/.test(p.x.en));
- const par=ps.map((_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i]));
- ps.forEach((a,i)=>ps.forEach((b,j)=>{if(j>i&&a.di!==b.di&&hav(a.x,b.x)<=rad)par[f(i)]=f(j)}));
- const g={};ps.forEach((p,i)=>(g[f(i)]=g[f(i)]||[]).push(p));
- const cl=Object.values(g).filter(a=>new Set(a.map(p=>p.di)).size>1).sort((a,b)=>new Set(b.map(p=>p.di)).size-new Set(a.map(p=>p.di)).size||b.length-a.length);
- $('nearsum').textContent=`รัศมี ${rad} กม. · พบ ${cl.length} กลุ่มที่อยู่ใกล้กันแต่คนละวัน (จากวันที่เลือก)`;
- $('near').innerHTML=cl.length?cl.map(a=>{const days=[...new Set(a.map(p=>p.di))];
-  return`<div class="cl"><b>${days.map(i=>`<span class="dtag" style="background:${COLORS[i]}">${DAYS[i].day} ธ.ค.</span>`).join('')}</b>${a.map(p=>`<div class="m"><span class="dtag" style="background:${COLORS[p.di]};margin:0 5px 0 0">${DAYS[p.di].day}</span>${esc(p.x.place)} · ${esc(p.x.time)}</div>`).join('')}</div>`}).join(''):'<div class="cl muted">ไม่พบ — ลองขยายระยะหรือเปิดวันเพิ่ม</div>';
-}
-function renderByDays(){
- $('bydays').innerHTML=DAYS.map((d,i)=>{if(!ovSel.includes(i))return'';const seen=new Set(),ps=[];d.rows.forEach(x=>{if(isHub(x.en)||seen.has(x.en)||/Station/.test(x.en))return;seen.add(x.en);ps.push(x)});
-  return`<div class="dayh" style="border-left:5px solid ${COLORS[i]}">${d.label} · ${esc(d.title)}</div><div class="cl">${ps.map((x,k)=>`<div class="m"><b style="color:${COLORS[i]}">${k+1}.</b> ${esc(x.place)} <span style="opacity:.7">· ${esc(x.time)}</span></div>`).join('')}</div>`}).join('')||'<div class="cl muted">ยังไม่ได้เลือกวัน</div>';
-}
-$('rad').onchange=()=>renderOv(false);$('stn').onchange=()=>renderOv(false);
-function setTab(t){tab=t;['ov','plan','chg','pay'].forEach(k=>$('tab-'+k).classList.toggle('hidden',k!==t));
- $('seg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
- if(t==='ov')setTimeout(()=>renderOv(true),50);
- if(t==='plan'&&map)setTimeout(()=>{map.invalidateSize();drawMap()},50)}
-$('seg').querySelectorAll('button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
-
-function refresh(){
- now=jstNow();tnow=status(now);header();hero();strip();renderPlan();
-}
-now=jstNow();status(now);
-const td=DAYS.findIndex(d=>d.date===now.date);
-if(td>=0)activeDay=td;else{const nx=DAYS.findIndex(d=>d.rows.some(x=>x.st==='todo'));activeDay=nx>=0?nx:DAYS.length-1}
-renderChg();renderPay();refresh();renderOv(true);
-setInterval(()=>{const n=jstNow();if(n.min!==now.min){const k=activeDay;refresh();}},60000);
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  if(!ovMap){ovMap=L.map('ovmap',{zoomControl:false,attributionControl:false,scrollWheelZoom:false}).setView([34.75,135.5],9);L.control.zoom({position:'topright'}).addTo(ovMap);tiles(ovMap);ovLayer=L.layerGroup().addTo(ovMap)}
+  ovLayer.clearLayers();const ps=[];
+  const hx=DAYS[0].rows.find(x=>/Hotel/.test(x.en));
+  L.marker([hx.lat,hx.lng],{icon:L.divIcon({className:'',html:'<div class="dp" style="background:#10243a;border-radius:6px;width:26px;height:26px;font-size:14px">🏨</div>',iconSize:[26,26],iconAnchor:[13,13]}),zIndexOffset:500}).bindPopup('<b>โรงแรม (ฐานทุกวัน)</b>').addTo(ovLayer);
+  pl.forEach((p,k)=>{const dup=pl.filter((q,j)=>j<k&&q.x.lat===p.x.lat&&q.x.lng===p.x.lng).length;const ll=[p.x.lat+dup*0.00035,p.x.lng+dup*0.00035];ps.push(ll);
+   L.marker(ll,{icon:L.divIcon({className:'',html:`<div class="dp" style="background:${COLORS[p.di]}">${p.n}</div>`,iconSize:[22,22],iconAnchor:[11,11],popupAnchor:[0,-11]})})
+    .bindPopup(`<div class="pop">${wqOf(p.x)?`<img data-k="${p.x.k}" alt="" src="${fb(p.x)}">`:''}<b>${esc(p.x.place)}</b><br><span style="color:${COLORS[p.di]};font-weight:800">${DAYS[p.di].day} ธ.ค. (${esc(DAYS[p.di].dow)})</span> · ${esc(p.x.time)}</div>`).on('popupopen',e=>fill(e.popup.getElement())).addTo(ovLayer)});
+  setTimeout(()=>{sizeMaps();if(fit&&ps.length)ovMap.fitBounds(L.latLngBounds(ps).pad(.12))},80)}
+ else $('ovmap').innerHTML='<div style="padding:20px;color:#66768a">โหลดแผนที่ไม่ได้</div>';
+ let h='';DAYS.forEach((d,di)=>{if(!sel.includes(di))return;const seen=new Set();
+  h+=`<div class="dayh" style="--c:${COLORS[di]}"><i></i>${esc(d.label)} · ${esc(d.short)}</div>`;
+  d.rows.forEach(x=>{if(/Hotel Arashi|Kansai International/.test(x.en)||seen.has(x.en))return;seen.add(x.en);h+=`<div class="li" style="--c:${COLORS[di]}">${esc(x.place)}<span>${esc(x.time)}</span></div>`})});
+ $('ovlist').innerHTML=h||'<div class="sub">ยังไม่ได้เลือกวัน</div>'}
+function setView(v){view=v;$('v-day').classList.toggle('hidden',v!=='day');$('v-ov').classList.toggle('hidden',v!=='ov');
+ $('seg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));strip();window.scrollTo(0,0);
+ setTimeout(()=>{sizeMaps();if(v==='ov')renderOv(true);else if(map)renderDay()},30)}
+$('seg').querySelectorAll('button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+addEventListener('resize',sizeMaps);
+index();status();
+const td=DAYS.findIndex(d=>d.date===now.date);active=td>=0?td:Math.max(0,DAYS.findIndex(d=>d.rows.some(r=>r.st==='todo')));
+strip();renderDay();
+setInterval(()=>{const o=now.min;status();if(now.min!==o){renderDay();if(view==='day')strip()}},60000);
 </script>
 </body>
 </html>
