@@ -2,175 +2,221 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f3ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141312" media="(prefers-color-scheme: dark)">
 <title>แปลงเงินเยน ⇄ บาท</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* แผนดีไซน์: การ์ดเดียวกลางจอ ตัวเลขใหญ่ สีแดงญี่ปุ่นเป็นสีเน้น */
-:root{--bg:#f6f3ee;--card:#fff;--ink:#1d1b19;--muted:#6f6a63;--line:#e4ded5;--accent:#c8102e;--accent-soft:#fbe9ec}
-@media (prefers-color-scheme:dark){:root{--bg:#141312;--card:#1e1c1a;--ink:#f2efea;--muted:#a39d95;--line:#34302c;--accent:#ff5a6e;--accent-soft:#3a1d22}}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Thai",system-ui,sans-serif;display:flex;justify-content:center;padding:32px 16px}
+:root{--bg:#f6f3ee;--card:#fff;--ink:#1d1b19;--muted:#6f6a63;--line:#e4ded5;--key:#fff;--key2:#ece6dc;--accent:#c8102e;--accent-soft:#fbe9ec}
+@media (prefers-color-scheme:dark){:root{--bg:#141312;--card:#1e1c1a;--ink:#f2efea;--muted:#a39d95;--line:#34302c;--key:#25221f;--key2:#33302c;--accent:#ff5a6e;--accent-soft:#3a1d22}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Thai",system-ui,sans-serif}
 button,input{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<main style="width:100%;max-width:440px">
+<main id="app">
 <style>
-header h1{font-size:1.5rem;margin:0 0 4px}
-header p{margin:0 0 20px;color:var(--muted);font-size:.9rem}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
-.field{border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-.field:focus-within{border-color:var(--accent)}
-.lbl{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted)}
-.row{display:flex;align-items:baseline;gap:8px}
-.sym{font-size:1.6rem;color:var(--muted)}
-.amt{border:0;background:transparent;font-size:2rem;font-weight:700;width:100%;outline:none;min-width:0}
-.out{font-size:2rem;font-weight:700;word-break:break-all}
-.swap{display:block;margin:-6px auto;position:relative;z-index:1;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:1.2rem}
-.swap:hover{border-color:var(--accent);color:var(--accent)}
-.quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.quick button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 14px;cursor:pointer;font-size:.9rem}
-.quick button:hover{background:var(--accent-soft);border-color:var(--accent)}
-.real{margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--accent-soft);font-size:.9rem;display:none}
+#app{height:100vh;height:100dvh;max-width:480px;margin:0 auto;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none}
+.top{display:flex;justify-content:space-between;align-items:center}
+.top h1{font-size:1rem;font-weight:500;color:var(--muted);margin:0}
+.icons{display:flex;gap:8px}
+.icon{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:1.1rem}
+.icon:active{background:var(--key2)}
+.display{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;padding:12px 4px 16px;min-height:0}
+.line{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.cur{color:var(--muted);font-size:.95rem;white-space:nowrap}
+.amt{font-size:clamp(2.4rem,11vw,3.4rem);font-weight:700;line-height:1.1;text-align:right;word-break:break-all}
+.amt .caret{display:inline-block;width:3px;height:.9em;background:var(--accent);margin-left:3px;vertical-align:-.08em;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.res{font-size:clamp(1.6rem,7vw,2.2rem);font-weight:700;color:var(--accent);text-align:right;word-break:break-all}
+.real{text-align:right;font-size:.9rem;color:var(--muted)}
+.rate{text-align:right;font-size:.8rem;color:var(--muted)}
+.divider{border-top:1px solid var(--line)}
 </style>
-<header>
+<div class="top">
 <h1>แปลงเงินเยน ⇄ บาท</h1>
-<p>พิมพ์จำนวนเงิน ระบบจะแปลงให้ทันที</p>
-</header>
-<section class="card" aria-label="เครื่องคิดเลขแปลงเงิน">
-<div class="field">
-<div class="lbl"><span id="fromName">เงินเยน (JPY)</span><span id="fromCode">¥</span></div>
-<div class="row"><input id="amount" class="amt" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="จำนวนเงินที่จะแปลง" value="10,000"></div>
+<div class="icons">
+<button class="icon" id="swap" aria-label="สลับทิศทาง" title="สลับทิศทาง">⇅</button>
+<button class="icon" id="gear" aria-label="ตั้งค่าอัตรา" title="ตั้งค่าอัตรา">⚙</button>
 </div>
-<button id="swap" class="swap" title="สลับทิศทาง" aria-label="สลับทิศทาง">⇅</button>
-<div class="field">
-<div class="lbl"><span id="toName">เงินบาท (THB)</span><span id="toCode">฿</span></div>
-<div class="out" id="result" aria-live="polite"></div>
 </div>
+<section class="display" aria-label="ผลการแปลง">
+<div class="line"><span class="cur" id="fromName">¥ เยน</span><span class="amt" id="amt" aria-live="polite"></span></div>
+<div class="divider"></div>
+<div class="line"><span class="cur" id="toName">฿ บาท</span><span class="res" id="res" aria-live="polite"></span></div>
 <div class="real" id="real"></div>
-<div class="quick" id="quick"></div>
+<div class="rate" id="rateLine"></div>
 </section>
 
 <style>
-.settings{margin-top:16px}
-.settings h2{font-size:1rem;margin:0 0 12px}
-.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
-.set label{font-size:.95rem}
-.set small{display:block;color:var(--muted);font-size:.8rem}
-.set input{width:110px;text-align:right;border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:transparent}
-.set input:focus{outline:none;border-color:var(--accent)}
-.note{color:var(--muted);font-size:.8rem;margin:14px 2px 0;line-height:1.6}
-.reset{border:0;background:none;color:var(--accent);cursor:pointer;padding:0;font-size:.8rem;text-decoration:underline}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,minmax(58px,9.5vh));gap:8px}
+.k{border:0;border-radius:16px;background:var(--key);font-size:1.6rem;font-weight:500;cursor:pointer;touch-action:manipulation;box-shadow:0 1px 0 var(--line)}
+.k:active{background:var(--key2);transform:scale(.97)}
+.k.fn{background:var(--key2);font-size:1.3rem}
+.k.c{color:var(--accent)}
+.k.tall{grid-row:span 2}
+.k:disabled{opacity:.25;cursor:default}
 </style>
-<section class="card settings">
-<h2>ตั้งค่าอัตรา</h2>
-<div class="set">
-<label for="rate">อัตรา 1 เยน = ? บาท<small id="rateInfo"></small></label>
-<input id="rate" inputmode="decimal" autocomplete="off">
-</div>
-<div class="set">
-<label for="fee">ส่วนต่างร้านแลกเงิน/บัตร (%)<small>ใส่ 0 ถ้าต้องการอัตรากลาง</small></label>
-<input id="fee" inputmode="decimal" autocomplete="off" value="0">
-</div>
-<p class="note">อัตราดึงอัตโนมัติจาก Frankfurter (ข้อมูลธนาคารกลางยุโรป อัปเดตวันทำการละครั้ง) หรือ open.er-api.com ถ้าดึงไม่ได้ เป็นอัตรากลาง ไม่ใช่เรตที่ร้านแลกเงินให้จริง แก้ค่าเองได้ในช่องด้านบน <button class="reset" id="reset">ดึงอัตราล่าสุดอีกครั้ง</button></p>
+<section class="pad" id="pad" aria-label="ปุ่มตัวเลข">
+<button class="k" data-k="7">7</button><button class="k" data-k="8">8</button><button class="k" data-k="9">9</button><button class="k fn c" data-k="C" aria-label="ล้างทั้งหมด">C</button>
+<button class="k" data-k="4">4</button><button class="k" data-k="5">5</button><button class="k" data-k="6">6</button><button class="k fn" data-k="B" aria-label="ลบ">⌫</button>
+<button class="k" data-k="1">1</button><button class="k" data-k="2">2</button><button class="k" data-k="3">3</button><button class="k fn tall" data-k="S" aria-label="สลับทิศทาง">⇅</button>
+<button class="k" data-k="000">000</button><button class="k" data-k="0">0</button><button class="k" data-k="." id="dot" aria-label="จุดทศนิยม">.</button>
 </section>
 </main>
 
+<style>
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.sheet.open{display:flex}
+.panel{background:var(--card);width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:20px 18px max(20px,env(safe-area-inset-bottom))}
+.panel h2{font-size:1.1rem;margin:0 0 8px}
+.set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.set small{display:block;color:var(--muted);font-size:.8rem}
+.set input{width:120px;text-align:right;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:transparent;font-size:16px}
+.set input:focus{outline:none;border-color:var(--accent)}
+.note{color:var(--muted);font-size:.8rem;line-height:1.6;margin:10px 0 14px}
+.row{display:flex;gap:10px}
+.btn{flex:1;border:1px solid var(--line);background:transparent;border-radius:12px;padding:12px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+</style>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="ตั้งค่าอัตรา">
+<div class="panel">
+<h2>ตั้งค่าอัตรา</h2>
+<div class="set"><label for="rate">1 เยน = ? บาท<small id="rateInfo"></small></label><input id="rate" inputmode="decimal" autocomplete="off"></div>
+<div class="set"><label for="fee">ส่วนต่างร้านแลกเงิน/บัตร (%)<small>ใส่ 0 ถ้าต้องการอัตรากลาง</small></label><input id="fee" inputmode="decimal" autocomplete="off"></div>
+<p class="note">อัตราดึงอัตโนมัติจาก Frankfurter (ข้อมูลธนาคารกลางยุโรป อัปเดตวันทำการละครั้ง) หรือ open.er-api.com ถ้าดึงไม่ได้ เป็นอัตรากลาง ไม่ใช่เรตที่ร้านแลกเงินให้จริง</p>
+<div class="row"><button class="btn" id="refetch">ดึงอัตราล่าสุด</button><button class="btn primary" id="close">เสร็จ</button></div>
+</div>
+</div>
+
 <script>
-const FALLBACK_RATE = 0.2030; // ใช้เมื่อดึงอัตราไม่ได้และไม่มีค่าที่จำไว้
+const FALLBACK_RATE = 0.2030;
+const MAX_INT_DIGITS = 10;
 const $ = id => document.getElementById(id);
 const store = {
   get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
   set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
 };
-let dir = store.get("dir") === "thb2jpy" ? "thb2jpy" : "jpy2thb";
+let dir = "jpy2thb";            // เปิดหน้าทุกครั้งเริ่มที่ เยน → บาท
+let buf = "";                    // ตัวเลขที่กด (string)
 let rate = parseFloat(store.get("rate")) || FALLBACK_RATE;
-let rateInfo = store.get("rateInfo") || "กำลังดึงอัตราล่าสุด…";
+let rateInfo = store.get("rateInfo") || "";
 let fee = parseFloat(store.get("fee")) || 0;
 
 const fmt = (n, d) => new Intl.NumberFormat("th-TH", {minimumFractionDigits:d, maximumFractionDigits:d}).format(n);
-const parse = s => { const n = parseFloat(String(s).replace(/,/g,"").trim()); return isFinite(n) ? n : NaN; };
+const isJ = () => dir === "jpy2thb";
 
-function setRate(r, info){
-  rate = r; rateInfo = info;
-  store.set("rate", r); store.set("rateInfo", info);
-  $("rate").value = r.toFixed(4);
+function showBuf(){
+  if (!buf) return "0";
+  const [i, f] = buf.split(".");
+  const intPart = fmt(Number(i || 0), 0);
+  return f !== undefined ? intPart + "." + f : intPart;
+}
+
+function render(){
+  const j = isJ();
+  const fromSym = j ? "¥" : "฿", toSym = j ? "฿" : "¥";
+  $("fromName").textContent = j ? "¥ เยน" : "฿ บาท";
+  $("toName").textContent   = j ? "฿ บาท" : "¥ เยน";
+  $("amt").innerHTML = fromSym + showBuf() + '<span class="caret"></span>';
+  $("dot").disabled = j;         // เยนไม่มีทศนิยม
+  const a = Number(buf || 0);
+  const out = j ? a * rate : a / rate;
+  $("res").textContent = toSym + fmt(out, j ? 2 : 0);
+  $("real").textContent = fee > 0 && a > 0
+    ? "หลังหักส่วนต่าง " + fmt(fee,2) + "% ≈ " + toSym + fmt(out * (1 - fee/100), j ? 2 : 0) : "";
+  $("rateLine").textContent = "1 ¥ = " + rate.toFixed(4) + " ฿" + (rateInfo ? " · " + rateInfo : "");
+}
+
+function press(k){
+  if (k === "C") buf = "";
+  else if (k === "B") buf = buf.slice(0, -1);
+  else if (k === "S") return swap();
+  else if (k === ".") {
+    if (isJ() || buf.includes(".")) return;
+    buf = (buf || "0") + ".";
+  } else {
+    const [i, f] = buf.split(".");
+    if (f !== undefined) {
+      if (f.length + k.length > 2) return;              // บาททศนิยม 2 ตำแหน่ง
+      buf += k;
+    } else {
+      let next = (i + k).replace(/^0+(?=\d)/, "");
+      if (next.length > MAX_INT_DIGITS) return;
+      if (/^0+$/.test(next)) next = "0";
+      buf = next === "0" ? "0" : next;
+    }
+  }
   render();
 }
+
+function swap(){
+  const a = Number(buf || 0);
+  const j = isJ();
+  dir = j ? "thb2jpy" : "jpy2thb";
+  if (a > 0) {
+    const conv = j ? a * rate : a / rate;               // ค่าเดิมของอีกสกุล
+    buf = j ? String(Math.round(conv * 100) / 100) : String(Math.round(conv));
+  }
+  render();
+}
+
+$("pad").addEventListener("click", e => { const b = e.target.closest(".k"); if (b && !b.disabled) press(b.dataset.k); });
+$("swap").addEventListener("click", swap);
+document.addEventListener("keydown", e => {
+  if ($("sheet").classList.contains("open")) { if (e.key === "Escape") closeSheet(); return; }
+  if (/^[0-9]$/.test(e.key)) press(e.key);
+  else if (e.key === "." || e.key === ",") press(".");
+  else if (e.key === "Backspace") press("B");
+  else if (e.key === "Escape" || e.key === "Delete") press("C");
+  else return;
+  e.preventDefault();
+});
 
 async function fetchRate(){
   $("rateInfo").textContent = "กำลังดึงอัตราล่าสุด…";
   try {
     const r = await fetch("https://api.frankfurter.app/latest?from=JPY&to=THB");
-    if (!r.ok) throw 0;
     const j = await r.json();
     if (!(j.rates && j.rates.THB > 0)) throw 0;
-    setRate(j.rates.THB, "อัตรากลางวันที่ " + new Date(j.date).toLocaleDateString("th-TH") + " (Frankfurter)");
-    return;
+    return setRate(j.rates.THB, new Date(j.date).toLocaleDateString("th-TH", {day:"numeric", month:"short"}));
   } catch(e) {}
   try {
     const r = await fetch("https://open.er-api.com/v6/latest/JPY");
     const j = await r.json();
     if (!(j.rates && j.rates.THB > 0)) throw 0;
-    setRate(j.rates.THB, "อัปเดต " + new Date(j.time_last_update_unix*1000).toLocaleString("th-TH") + " (ExchangeRate-API)");
-    return;
+    return setRate(j.rates.THB, new Date(j.time_last_update_unix*1000).toLocaleDateString("th-TH", {day:"numeric", month:"short"}));
   } catch(e) {}
-  rateInfo = "ดึงอัตราไม่ได้ ใช้ค่าที่จำไว้/ค่าประมาณ";
-  render();
-}
-
-function render(){
-  const isJ = dir === "jpy2thb";
-  $("fromName").textContent = isJ ? "เงินเยน (JPY)" : "เงินบาท (THB)";
-  $("toName").textContent   = isJ ? "เงินบาท (THB)" : "เงินเยน (JPY)";
-  $("fromCode").textContent = isJ ? "¥" : "฿";
-  $("toCode").textContent   = isJ ? "฿" : "¥";
+  rateInfo = "ดึงอัตราไม่ได้ ใช้ค่าล่าสุด";
   $("rateInfo").textContent = rateInfo;
-
-  const q = isJ ? [1000,5000,10000,50000] : [500,1000,5000,10000];
-  $("quick").innerHTML = q.map(v => `<button data-v="${v}">${isJ?"¥":"฿"}${fmt(v,0)}</button>`).join("");
-
-  const a = parse($("amount").value);
-  const realBox = $("real");
-  if ($("amount").value.trim() === "") { $("result").textContent = isJ ? "฿0.00" : "¥0"; realBox.style.display="none"; return; }
-  if (isNaN(a) || a < 0) { $("result").textContent = "กรุณาใส่ตัวเลขที่ไม่ติดลบ"; realBox.style.display="none"; return; }
-
-  const mid = isJ ? a * rate : a / rate;
-  $("result").textContent = (isJ ? "฿" : "¥") + fmt(mid, isJ ? 2 : 0);
-
-  if (fee > 0) {
-    const real = mid * (1 - fee/100);
-    realBox.textContent = "หลังหักส่วนต่าง " + fmt(fee,2) + "% จะได้ประมาณ " + (isJ ? "฿" : "¥") + fmt(real, isJ ? 2 : 0);
-    realBox.style.display = "block";
-  } else realBox.style.display = "none";
+  render();
+}
+function setRate(r, info){
+  rate = r; rateInfo = info;
+  store.set("rate", r); store.set("rateInfo", info);
+  $("rate").value = r.toFixed(4); $("rateInfo").textContent = "อัตรากลาง " + info;
+  render();
 }
 
-$("amount").addEventListener("input", render);
-$("amount").addEventListener("blur", () => { const a = parse($("amount").value); if (!isNaN(a) && a >= 0) $("amount").value = fmt(a, a % 1 ? 2 : 0); });
-$("swap").addEventListener("click", () => {
-  const a = parse($("amount").value);
-  const isJ = dir === "jpy2thb";
-  dir = isJ ? "thb2jpy" : "jpy2thb";
-  store.set("dir", dir);
-  if (!isNaN(a)) $("amount").value = fmt(isJ ? a * rate : a / rate, isJ ? 2 : 0);
-  render();
-});
-$("quick").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $("amount").value = fmt(+b.dataset.v, 0); render(); });
-
-$("rate").value = rate.toFixed(4);
+function openSheet(){ $("rate").value = rate.toFixed(4); $("fee").value = fee; $("rateInfo").textContent = rateInfo; $("sheet").classList.add("open"); }
+function closeSheet(){ $("sheet").classList.remove("open"); }
+$("gear").addEventListener("click", openSheet);
+$("close").addEventListener("click", closeSheet);
+$("sheet").addEventListener("click", e => { if (e.target.id === "sheet") closeSheet(); });
+$("refetch").addEventListener("click", fetchRate);
 $("rate").addEventListener("input", () => {
-  const r = parse($("rate").value);
-  if (r > 0) { rate = r; rateInfo = "ตั้งค่าเองเมื่อ " + new Date().toLocaleString("th-TH"); store.set("rate", r); store.set("rateInfo", rateInfo); render(); }
+  const r = parseFloat($("rate").value.replace(/,/g, ""));
+  if (r > 0) { rate = r; rateInfo = "ตั้งเอง"; store.set("rate", r); store.set("rateInfo", rateInfo); render(); }
 });
-$("fee").value = fee;
 $("fee").addEventListener("input", () => {
-  const f = parse($("fee").value);
+  const f = parseFloat($("fee").value);
   fee = (f >= 0 && f < 100) ? f : 0; store.set("fee", fee); render();
 });
-$("reset").addEventListener("click", fetchRate);
+
 render();
 fetchRate();
 </script>
